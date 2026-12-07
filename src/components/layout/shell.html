@@ -1,0 +1,285 @@
+
+  <!-- CONTAINER PRINCIPAL -->
+  <div id="app" class="dashboard-shell">
+
+    <aside id="sidebar" class="dashboard-sidebar">
+      <nav aria-label="Menu principal">
+          <ul class="dashboard-nav-list">
+            <li>
+              <button onclick="navigateTo('companias')" data-nav="companias" aria-label="Companhias e Redes" class="nav-item">
+                <i data-lucide="building-2" class="w-4 h-4 flex-shrink-0"></i>
+                <span class="sidebar-label">Companhias e Redes</span>
+              </button>
+            </li>
+            <li>
+              <button onclick="navigateTo('pdvs')" data-nav="pdvs" aria-label="PDVs (Lojas)" class="nav-item">
+                <i data-lucide="store" class="w-4 h-4 flex-shrink-0"></i>
+                <span class="sidebar-label">PDVs (Lojas)</span>
+              </button>
+            </li>
+            <li>
+              <button onclick="navigateTo('importacoes')" data-nav="importacoes" aria-label="Histórico de Importações" class="nav-item">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 flex-shrink-0"></i>
+                <span class="sidebar-label">Histórico de Importações</span>
+              </button>
+            </li>
+            <li>
+              <button onclick="navigateTo('auditoria')" data-nav="auditoria" aria-label="Auditoria Geral" class="nav-item">
+                <i data-lucide="history" class="w-4 h-4 flex-shrink-0"></i>
+                <span class="sidebar-label">Auditoria Geral</span>
+              </button>
+            </li>
+          </ul>
+      </nav>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO PRINCIPAL -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOPBAR CORPORATIVA -->
+      <header class="dashboard-toolbar">
+        <div class="flex flex-wrap items-center gap-3">
+          
+          <!-- Controles de Protótipo (Estados de UI + Perfil RBAC) -->
+          <div class="flex flex-wrap items-center gap-2.5 dashboard-toolbar-actions">
+            
+            <!-- Simulador de Estados de Interface (Entregável UX) -->
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200" title="Simular estados de interface solicitados no Briefing UX">
+              <span class="text-[11px] font-medium text-slate-500 px-2 hidden sm:inline">Estado UI:</span>
+              <button onclick="setUiState('normal')" data-uistate="normal" class="ui-state-btn px-2.5 py-1 rounded-lg text-xs font-medium transition bg-white text-slate-800 shadow-sm">Normal</button>
+              <button onclick="setUiState('loading')" data-uistate="loading" class="ui-state-btn px-2.5 py-1 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900">Carregando</button>
+              <button onclick="setUiState('empty')" data-uistate="empty" class="ui-state-btn px-2.5 py-1 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900">Vazio</button>
+              <button onclick="setUiState('error')" data-uistate="error" class="ui-state-btn px-2.5 py-1 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900">Erro</button>
+            </div>
+
+            <!-- Seletor de Perfil de Acesso (MVP RBAC) -->
+            <div class="flex items-center gap-2 bg-brand-50/70 border border-brand-200 px-3 py-1.5 rounded-xl">
+              <i data-lucide="user-cog" class="w-4 h-4 text-brand-600"></i>
+              <label for="roleSelector" class="text-xs font-medium text-brand-900 hidden md:inline">Perfil:</label>
+              <select id="roleSelector" onchange="changeUserRole(this.value)" class="bg-transparent text-xs font-semibold text-brand-700 focus:outline-none cursor-pointer">
+                <option value="AMS">AMS (Acesso Total)</option>
+                <option value="Sustentação">Sustentação (Acesso Total)</option>
+                <option value="Rede">Rede (Somente Leitura - Fase Futura)</option>
+                <option value="Operadora">Operadora (Somente Leitura - Fase Futura)</option>
+              </select>
+            </div>
+
+            <div id="mockControls" class="dashboard-mock-controls"></div>
+          </div>
+        </div>
+
+        <!-- Banner Informativo quando Perfil é Somente Leitura -->
+        <div id="readOnlyBanner" class="hidden mt-3 px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="lock" class="w-4 h-4 text-amber-600 flex-shrink-0"></i>
+            <span><strong>Modo Consulta (Fase Futura):</strong> O perfil <span id="readOnlyRoleName" class="font-semibold"></span> possui permissão apenas para visualizar e consultar informações. Ações de criação, edição e importação estão bloqueadas.</span>
+          </div>
+          <button onclick="document.getElementById('roleSelector').value='AMS'; changeUserRole('AMS')" class="underline font-semibold hover:text-amber-950 ml-3 whitespace-nowrap">Voltar para AMS</button>
+        </div>
+      </header>
+
+      <!-- MAIN VIEWPORT -->
+      <main id="mainContent" class="dashboard-main">
+        <!-- Renderizado dinamicamente via JS -->
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: WIZARD NOVO CADASTRO UNIFICADO (COMPANHIA + REDE + CANAIS)      -->
+  <!-- ===================================================================== -->
+  <div id="companyWizardModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden my-auto fade-in">
+      <!-- Header -->
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-600">Fluxo Unificado</span>
+          <h2 class="text-lg font-bold text-slate-900">Novo Cadastro de Companhia e Rede</h2>
+        </div>
+        <button onclick="closeCompanyWizard()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Stepper Visual 4 Etapas -->
+      <div class="px-6 py-4 bg-white border-b border-slate-100">
+        <div class="grid grid-cols-4 gap-2" id="companyStepperHeader">
+          <!-- Gerado via JS -->
+        </div>
+      </div>
+
+      <!-- Corpo do Stepper -->
+      <div id="companyWizardBody" class="p-6 max-h-[65vh] overflow-y-auto">
+        <!-- Gerado via JS -->
+      </div>
+
+      <!-- Footer Ações -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <button id="cwPrevBtn" onclick="prevCompanyStep()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100 transition">
+          Voltar
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeCompanyWizard()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 transition">
+            Cancelar
+          </button>
+          <button id="cwNextBtn" onclick="nextCompanyStep()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+            <span>Próxima Etapa</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DRAWER: VISUALIZAR / EDITAR COMPANHIA E REDE + HISTÓRICO              -->
+  <!-- ===================================================================== -->
+  <div id="companyDrawer" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden justify-end">
+    <div class="bg-white w-full max-w-2xl h-full shadow-2xl flex flex-col fade-in">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="cdDrawerBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Ativo</span>
+            <span class="text-xs text-slate-500" id="cdDrawerSubtitle">ID #101</span>
+          </div>
+          <h2 class="text-lg font-bold text-slate-900 mt-0.5" id="cdDrawerTitle">Detalhes da Companhia e Rede</h2>
+        </div>
+        <button onclick="closeCompanyDrawer()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Abas: Dados Cadastrais | Histórico de Alterações -->
+      <div class="px-6 border-b border-slate-200 flex gap-6 bg-white">
+        <button onclick="switchCompanyDrawerTab('dados')" id="cdTabDados" class="py-3 text-sm font-semibold border-b-2 border-brand-600 text-brand-600 transition">
+          Dados Cadastrais
+        </button>
+        <button onclick="switchCompanyDrawerTab('historico')" id="cdTabHistorico" class="py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5">
+          <span>Histórico de Alterações</span>
+          <span id="cdHistoryCount" class="text-xs px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600">0</span>
+        </button>
+      </div>
+
+      <!-- Conteúdo Drawer -->
+      <div id="companyDrawerBody" class="flex-1 p-6 overflow-y-auto">
+        <!-- Gerado via JS -->
+      </div>
+
+      <!-- Footer -->
+      <div id="companyDrawerFooter" class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+        <!-- Gerado via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL / DRAWER: CADASTRO E EDIÇÃO MANUAL DE PDV + HISTÓRICO           -->
+  <!-- ===================================================================== -->
+  <div id="pdvModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden my-auto fade-in">
+      <!-- Header -->
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-600">Módulo 2 • Gestão de Pontos de Venda</span>
+          <h2 id="pdvModalTitle" class="text-lg font-bold text-slate-900">Novo Cadastro de PDV</h2>
+        </div>
+        <button onclick="closePdvModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Abas quando em Edição/Visualização -->
+      <div id="pdvModalTabs" class="px-6 border-b border-slate-200 flex gap-6 bg-white">
+        <button onclick="switchPdvModalTab('formulario')" id="pdvTabForm" class="py-3 text-sm font-semibold border-b-2 border-brand-600 text-brand-600">
+          Ficha Cadastral & Operadoras
+        </button>
+        <button onclick="switchPdvModalTab('historico')" id="pdvTabHist" class="py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <span>Histórico de Alterações</span>
+          <span id="pdvHistCount" class="text-xs px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600">0</span>
+        </button>
+      </div>
+
+      <!-- Corpo -->
+      <div id="pdvModalBody" class="p-6 max-h-[68vh] overflow-y-auto">
+        <!-- Gerado via JS -->
+      </div>
+
+      <!-- Footer -->
+      <div id="pdvModalFooter" class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+        <!-- Gerado via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: WIZARD IMPORTAÇÃO E ATUALIZAÇÃO EM MASSA DE PDVs (4 ETAPAS)    -->
+  <!-- ===================================================================== -->
+  <div id="importWizardModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl overflow-hidden my-auto fade-in">
+      <!-- Header -->
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-600">Operações em Massa • XLSX</span>
+          <h2 class="text-lg font-bold text-slate-900">Importação e Atualização em Massa de PDVs</h2>
+        </div>
+        <button onclick="closeImportWizard()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Stepper 4 Etapas -->
+      <div class="px-6 py-4 bg-white border-b border-slate-100">
+        <div class="grid grid-cols-4 gap-2" id="importStepperHeader">
+          <!-- Gerado via JS -->
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div id="importWizardBody" class="p-6 max-h-[65vh] overflow-y-auto">
+        <!-- Gerado via JS -->
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <button id="impPrevBtn" onclick="prevImportStep()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100 transition">
+          Voltar
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeImportWizard()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 transition">
+            Cancelar
+          </button>
+          <button id="impNextBtn" onclick="nextImportStep()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+            <span>Continuar</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: DETALHES DE LOTE DE IMPORTAÇÃO                                 -->
+  <!-- ===================================================================== -->
+  <div id="importDetailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden fade-in">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900" id="impDetailTitle">Detalhes do Processamento</h3>
+        <button onclick="document.getElementById('importDetailModal').classList.add('hidden'); document.getElementById('importDetailModal').classList.remove('flex')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="importDetailBody" class="p-6 space-y-4 max-h-[70vh] overflow-y-auto text-sm"></div>
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="document.getElementById('importDetailModal').classList.add('hidden'); document.getElementById('importDetailModal').classList.remove('flex')" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DA APLICAÇÃO (MOCK DATA, ESTADO, RENDERIZAÇÃO E INTERAÇÕES)    -->
+  <!-- ===================================================================== -->
