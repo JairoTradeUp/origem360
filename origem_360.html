@@ -1132,7 +1132,10 @@
     // -----------------------------------------------------------------------
     // 4. COMPONENTES REUTILIZÁVEIS (BADGES, ESTADOS DE TELA, EXPORTAÇÃO)
     // -----------------------------------------------------------------------
-    function renderCanalBadge(canal) {
+    function renderCanalBadge(canal, neutral = false) {
+      if (neutral) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border bg-slate-100 text-slate-700 border-slate-200">${canal}</span>`;
+      }
       const map = {
         'Varejo': 'bg-blue-50 text-blue-700 border-blue-200',
         'Brand Shop': 'bg-purple-50 text-purple-700 border-purple-200',
@@ -1142,7 +1145,10 @@
       return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${cls}">${canal}</span>`;
     }
 
-    function renderOperadoraBadge(op) {
+    function renderOperadoraBadge(op, neutral = false) {
+      if (neutral) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border bg-slate-100 text-slate-700 border-slate-200">${op}</span>`;
+      }
       if (op === 'Claro') {
         return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>Claro</span>`;
       }
@@ -1330,42 +1336,6 @@
             </div>
           </div>
 
-          <!-- KPIs Rápidos de Escalabilidade -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-              <div class="flex items-center justify-between text-xs text-slate-500 font-medium">
-                <span>Total de Redes</span>
-                <i data-lucide="building-2" class="w-4 h-4 text-brand-500"></i>
-              </div>
-              <p class="text-2xl font-bold text-slate-900 mt-1">${state.companiesNetworks.length}</p>
-              <span class="text-[11px] text-emerald-600 font-medium">Base escalável ativa</span>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-              <div class="flex items-center justify-between text-xs text-slate-500 font-medium">
-                <span>Redes Ativas</span>
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
-              </div>
-              <p class="text-2xl font-bold text-slate-900 mt-1">${state.companiesNetworks.filter(c => c.status === 'Ativo').length}</p>
-              <span class="text-[11px] text-slate-400">Operando comercialmente</span>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-              <div class="flex items-center justify-between text-xs text-slate-500 font-medium">
-                <span>Canal Varejo</span>
-                <i data-lucide="shopping-bag" class="w-4 h-4 text-blue-500"></i>
-              </div>
-              <p class="text-2xl font-bold text-slate-900 mt-1">${state.companiesNetworks.filter(c => c.canais.includes('Varejo')).length}</p>
-              <span class="text-[11px] text-slate-400">Redes habilitadas</span>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-              <div class="flex items-center justify-between text-xs text-slate-500 font-medium">
-                <span>Brand Shop / Agent</span>
-                <i data-lucide="award" class="w-4 h-4 text-purple-500"></i>
-              </div>
-              <p class="text-2xl font-bold text-slate-900 mt-1">${state.companiesNetworks.filter(c => c.canais.includes('Brand Shop') || c.canais.includes('Agent Sales')).length}</p>
-              <span class="text-[11px] text-slate-400">Canais especializados</span>
-            </div>
-          </div>
-
           <!-- Painel de Filtros -->
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
@@ -1436,24 +1406,21 @@
                       <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-3.5 px-4">
                           <div class="font-semibold text-slate-900">${item.companhia.nome}</div>
-                          <div class="text-[11px] text-slate-400 truncate max-w-[180px]">${item.companhia.razaoSocial}</div>
                         </td>
                         <td class="py-3.5 px-4">
-                          <div class="font-semibold text-brand-700">${item.rede.nome}</div>
-                          <div class="text-[11px] text-slate-400">${item.rede.cidade}/${item.rede.uf}</div>
+                          <div class="font-semibold text-slate-900">${item.rede.nome}</div>
                         </td>
                         <td class="py-3.5 px-4 font-mono text-[11px] text-slate-600 whitespace-nowrap">${item.rede.cnpj}</td>
                         <td class="py-3.5 px-4 font-medium text-slate-700">${item.rede.nomeCorporativo}</td>
                         <td class="py-3.5 px-4">
                           <div class="flex flex-wrap gap-1">
-                            ${item.canais.map(c => renderCanalBadge(c)).join('')}
+                            ${item.canais.map(c => renderCanalBadge(c, true)).join('')}
                           </div>
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">${renderStatusBadge(item.status)}</td>
                         <td class="py-3.5 px-4 text-slate-500 whitespace-nowrap">${item.criadoEm}</td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
                           <div class="text-slate-700 font-medium">${item.ultimaAlteracao}</div>
-                          <div class="text-[10px] text-slate-400 truncate max-w-[140px]">${item.usuarioUltimaAlteracao}</div>
                         </td>
                         <td class="py-3.5 px-4 text-right whitespace-nowrap">
                           <div class="inline-flex items-center gap-1">
@@ -2309,11 +2276,11 @@
                             <div class="text-[11px] text-slate-400">${p.cidade}/${p.uf} • ${p.claro.lojaHabitada === 'Sim' ? '<span class="text-emerald-600 font-medium">Loja Habitada</span>' : 'Sem promotor'}</div>
                           </td>
                           <td class="py-3.5 px-4 font-mono text-[11px] text-slate-600 whitespace-nowrap">${p.cnpj}</td>
-                          <td class="py-3.5 px-4 font-medium text-brand-700">${p.redeNome}</td>
-                          <td class="py-3.5 px-4 whitespace-nowrap">${renderCanalBadge(p.canal)}</td>
+                          <td class="py-3.5 px-4 font-medium text-slate-700">${p.redeNome}</td>
+                          <td class="py-3.5 px-4 whitespace-nowrap">${renderCanalBadge(p.canal, true)}</td>
                           <td class="py-3.5 px-4">
                             <div class="flex flex-wrap gap-1">
-                              ${p.operadoras.map(op => renderOperadoraBadge(op)).join('')}
+                              ${p.operadoras.map(op => renderOperadoraBadge(op, true)).join('')}
                             </div>
                           </td>
                           <td class="py-3.5 px-4 text-slate-600">
@@ -2567,13 +2534,13 @@
                 <div>
                   <label class="block font-semibold text-slate-700 mb-1">Operadoras Habilitadas (Múltipla Seleção) *</label>
                   <div class="flex gap-3 pt-1">
-                    <label class="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl border ${hasClaro ? 'border-rose-400 bg-rose-50/70' : 'border-slate-200'} cursor-pointer">
-                      <input type="checkbox" ${hasClaro ? 'checked' : ''} ${disabled} onchange="togglePdvOperadora('Claro')" class="rounded text-rose-600" />
-                      <span class="font-bold text-rose-700">Claro</span>
+                    <label class="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl border ${hasClaro ? 'border-teal-500 bg-teal-50/70' : 'border-slate-200 bg-white'} cursor-pointer">
+                      <input type="checkbox" ${hasClaro ? 'checked' : ''} ${disabled} onchange="togglePdvOperadora('Claro')" class="rounded ${hasClaro ? 'text-teal-600' : 'text-slate-500'}" />
+                      <span class="font-bold ${hasClaro ? 'text-teal-800' : 'text-slate-700'}">Claro</span>
                     </label>
-                    <label class="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl border ${hasTim ? 'border-sky-400 bg-sky-50/70' : 'border-slate-200'} cursor-pointer">
-                      <input type="checkbox" ${hasTim ? 'checked' : ''} ${disabled} onchange="togglePdvOperadora('TIM')" class="rounded text-sky-600" />
-                      <span class="font-bold text-sky-700">TIM</span>
+                    <label class="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl border ${hasTim ? 'border-teal-500 bg-teal-50/70' : 'border-slate-200 bg-white'} cursor-pointer">
+                      <input type="checkbox" ${hasTim ? 'checked' : ''} ${disabled} onchange="togglePdvOperadora('TIM')" class="rounded ${hasTim ? 'text-teal-600' : 'text-slate-500'}" />
+                      <span class="font-bold ${hasTim ? 'text-teal-800' : 'text-slate-700'}">TIM</span>
                     </label>
                   </div>
                 </div>
@@ -2582,10 +2549,10 @@
 
             <!-- 3. Configuração Claro (Dinâmica) -->
             ${hasClaro ? `
-              <div class="p-4 rounded-2xl bg-rose-50/40 border border-rose-200 space-y-3">
+              <div class="p-4 rounded-2xl bg-teal-50/40 border border-teal-200 space-y-3">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold uppercase tracking-wider text-rose-700 flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-teal-800 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-teal-600"></span>
                     Configuração Específica — Claro
                   </span>
                 </div>
@@ -2623,13 +2590,13 @@
 
             <!-- 4. Configuração TIM (Dinâmica) -->
             ${hasTim ? `
-              <div class="p-4 rounded-2xl bg-sky-50/40 border border-sky-200 space-y-3">
+              <div class="p-4 rounded-2xl bg-teal-50/40 border border-teal-200 space-y-3">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold uppercase tracking-wider text-sky-700 flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-sky-600"></span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-teal-800 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-teal-600"></span>
                     Configuração Específica — TIM
                   </span>
-                  <span class="text-[11px] text-sky-600">Nota: Regionais TIM representam estados (UF)</span>
+                  <span class="text-[11px] text-slate-500">Nota: Regionais TIM representam estados (UF)</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -3297,7 +3264,7 @@
                         </td>
                         <td class="py-3.5 px-4 text-slate-600 truncate max-w-[160px]">${imp.usuario}</td>
                         <td class="py-3.5 px-4">
-                          <div class="font-semibold text-brand-700 flex items-center gap-1.5">
+                          <div class="font-semibold text-slate-700 flex items-center gap-1.5">
                             <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0"></i>
                             <span>${imp.arquivo}</span>
                           </div>
@@ -3473,6 +3440,7 @@
                   <thead>
                     <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                       <th class="py-3.5 px-4">Data / Hora</th>
+                      <th class="py-3.5 px-4">Tipo</th>
                       <th class="py-3.5 px-4">Entidade Alterada</th>
                       <th class="py-3.5 px-4">Campo Alterado</th>
                       <th class="py-3.5 px-4">Valor Anterior</th>
@@ -3486,9 +3454,9 @@
                       <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-3.5 px-4 whitespace-nowrap text-slate-600 font-medium">${log.data} <span class="text-slate-400">${log.hora}</span></td>
                         <td class="py-3.5 px-4">
-                          <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase mr-1.5 ${log.entidadeTipo === 'Companhia' ? 'bg-indigo-50 text-indigo-700' : log.entidadeTipo === 'Rede' ? 'bg-purple-50 text-purple-700' : 'bg-sky-50 text-sky-700'}">${log.entidadeTipo}</span>
-                          <span class="font-semibold text-slate-900">${log.entidadeNome}</span>
+                          <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-700">${log.entidadeTipo}</span>
                         </td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-900">${log.entidadeNome}</td>
                         <td class="py-3.5 px-4 font-semibold text-slate-700">${log.campo}</td>
                         <td class="py-3.5 px-4 text-rose-600 line-through">${log.valorAnterior}</td>
                         <td class="py-3.5 px-4 text-emerald-700 font-semibold">${log.valorNovo}</td>

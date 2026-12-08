@@ -1,0 +1,3545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Layout atual</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            },
+            slate: {
+              850: '#172033',
+              950: '#0b1120',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Scrollbars discretas para tabelas e drawers */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .filter-popover-field:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+      outline: none;
+    }
+    .filter-chip.filter-chip-active,
+    .filter-chip.filter-chip-active:hover {
+      border-color: #2563eb;
+      background-color: #dbeafe;
+      color: #1e40af;
+    }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-700 overflow-x-hidden">
+
+  <!-- CONTAINER PRINCIPAL -->
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- SIDEBAR ESQUERDA COLAPSÁVEL -->
+    <aside id="sidebar" class="bg-slate-900 text-slate-300 w-full lg:w-64 flex-shrink-0 flex flex-col transition-all duration-300 z-30">
+      <!-- Logo / Brand -->
+      <div class="h-16 px-4 flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center gap-3 overflow-hidden">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-indigo-700 flex items-center justify-center text-white font-bold shadow-lg shadow-brand-600/30 flex-shrink-0">
+            <i data-lucide="orbit" class="w-5 h-5"></i>
+          </div>
+          <div class="sidebar-label">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-white tracking-tight text-base">Origem 360</span>
+              <span class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-brand-600/30 text-brand-200 border border-brand-500/30">MVP</span>
+            </div>
+            <p class="text-[11px] text-slate-400 truncate">Ecossistema Comercial</p>
+          </div>
+        </div>
+        <button id="toggleSidebarBtn" onclick="toggleSidebar()" class="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Recolher menu">
+          <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Menu de Navegação -->
+      <nav class="flex-1 px-3 py-4 space-y-6 overflow-y-auto">
+        <!-- Módulo Ativo: Estrutura Comercial -->
+        <div>
+          <div class="px-3 mb-2 flex items-center justify-between sidebar-label">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Estrutura Comercial</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400" title="Módulo Ativo"></span>
+          </div>
+          <ul class="space-y-1">
+            <li>
+              <button onclick="navigateTo('companias')" data-nav="companias" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                <i data-lucide="building-2" class="w-4 h-4 flex-shrink-0"></i>
+                <span class="sidebar-label truncate">Companhias e Redes</span>
+              </button>
+            </li>
+            <li>
+              <button onclick="navigateTo('pdvs')" data-nav="pdvs" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                <i data-lucide="store" class="w-4 h-4 flex-shrink-0"></i>
+                <span class="sidebar-label truncate">PDVs (Lojas)</span>
+              </button>
+            </li>
+            <li>
+              <button onclick="navigateTo('importacoes')" data-nav="importacoes" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 flex-shrink-0"></i>
+                <span class="sidebar-label truncate">Histórico de Importações</span>
+              </button>
+            </li>
+            <li>
+              <button onclick="navigateTo('auditoria')" data-nav="auditoria" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                <i data-lucide="history" class="w-4 h-4 flex-shrink-0"></i>
+                <span class="sidebar-label truncate">Auditoria Geral</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Ecossistema Origem 360 (Futuras Telas / Roadmap) -->
+        <div class="pt-4 border-t border-slate-800/80">
+          <div class="px-3 mb-2 flex items-center justify-between sidebar-label">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Ecossistema (Roadmap)</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">Em breve</span>
+          </div>
+          <ul class="space-y-1 opacity-75">
+            <li>
+              <button onclick="showRoadmapNotice('Usuários & Perfis')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 transition">
+                <span class="flex items-center gap-2.5"><i data-lucide="users" class="w-3.5 h-3.5"></i><span class="sidebar-label">Usuários</span></span>
+                <span class="sidebar-label text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">Fase 2</span>
+              </button>
+            </li>
+            <li>
+              <button onclick="showRoadmapNotice('Carteira Comercial')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 transition">
+                <span class="flex items-center gap-2.5"><i data-lucide="briefcase" class="w-3.5 h-3.5"></i><span class="sidebar-label">Carteira</span></span>
+                <span class="sidebar-label text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">Fase 2</span>
+              </button>
+            </li>
+            <li>
+              <button onclick="showRoadmapNotice('Hierarquia Comercial')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 transition">
+                <span class="flex items-center gap-2.5"><i data-lucide="network" class="w-3.5 h-3.5"></i><span class="sidebar-label">Hierarquia</span></span>
+                <span class="sidebar-label text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">Fase 2</span>
+              </button>
+            </li>
+            <li>
+              <button onclick="showRoadmapNotice('Metas & Comissionamento')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 transition">
+                <span class="flex items-center gap-2.5"><i data-lucide="target" class="w-3.5 h-3.5"></i><span class="sidebar-label">Metas</span></span>
+                <span class="sidebar-label text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">Fase 3</span>
+              </button>
+            </li>
+            <li>
+              <button onclick="showRoadmapNotice('Operadoras & Integrações')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 transition">
+                <span class="flex items-center gap-2.5"><i data-lucide="radio-tower" class="w-3.5 h-3.5"></i><span class="sidebar-label">Operadoras</span></span>
+                <span class="sidebar-label text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">Fase 3</span>
+              </button>
+            </li>
+            <li>
+              <button onclick="showRoadmapNotice('Centralizadores')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 transition">
+                <span class="flex items-center gap-2.5"><i data-lucide="git-merge" class="w-3.5 h-3.5"></i><span class="sidebar-label">Centralizadores</span></span>
+                <span class="sidebar-label text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">Fase 3</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Rodapé Sidebar: Base Arquitetural -->
+      <div class="p-3 border-t border-slate-800 sidebar-label">
+        <div class="bg-slate-800/70 rounded-xl p-3 text-xs">
+          <div class="flex items-center gap-2 text-slate-200 font-medium mb-1">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+            <span>Design System v1.0</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">Componentes escaláveis preparados para milhares de redes e dezenas de milhares de PDVs.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO PRINCIPAL -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOPBAR CORPORATIVA -->
+      <header class="bg-white border-b border-slate-200 sticky top-0 z-20 px-4 lg:px-6 py-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+
+          <!-- Busca Global Rápida -->
+          <div class="relative flex-1 min-w-[220px] max-w-md">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="globalSearchInput" type="text" placeholder="Busca rápida por CNPJ, Companhia, Rede ou PDV..."
+              oninput="handleGlobalSearch(this.value)"
+              class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
+          </div>
+
+          <!-- Controles de Protótipo (Estados de UI + Perfil RBAC) -->
+          <div class="flex flex-wrap items-center gap-2.5">
+
+            <!-- Simulador de Estados de Interface (Entregável UX) -->
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200" title="Simular estados de interface solicitados no Briefing UX">
+              <span class="text-[11px] font-medium text-slate-500 px-2 hidden sm:inline">Estado UI:</span>
+              <button onclick="setUiState('normal')" data-uistate="normal" class="ui-state-btn px-2.5 py-1 rounded-lg text-xs font-medium transition bg-white text-slate-800 shadow-sm">Normal</button>
+              <button onclick="setUiState('loading')" data-uistate="loading" class="ui-state-btn px-2.5 py-1 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900">Carregando</button>
+              <button onclick="setUiState('empty')" data-uistate="empty" class="ui-state-btn px-2.5 py-1 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900">Vazio</button>
+              <button onclick="setUiState('error')" data-uistate="error" class="ui-state-btn px-2.5 py-1 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900">Erro</button>
+            </div>
+
+            <!-- Seletor de Perfil de Acesso (MVP RBAC) -->
+            <div class="flex items-center gap-2 bg-brand-50/70 border border-brand-200 px-3 py-1.5 rounded-xl">
+              <i data-lucide="user-cog" class="w-4 h-4 text-brand-600"></i>
+              <label for="roleSelector" class="text-xs font-medium text-brand-900 hidden md:inline">Perfil:</label>
+              <select id="roleSelector" onchange="changeUserRole(this.value)" class="bg-transparent text-xs font-semibold text-brand-700 focus:outline-none cursor-pointer">
+                <option value="AMS">AMS (Acesso Total)</option>
+                <option value="Sustentação">Sustentação (Acesso Total)</option>
+                <option value="Rede">Rede (Somente Leitura - Fase Futura)</option>
+                <option value="Operadora">Operadora (Somente Leitura - Fase Futura)</option>
+              </select>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Banner Informativo quando Perfil é Somente Leitura -->
+        <div id="readOnlyBanner" class="hidden mt-3 px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="lock" class="w-4 h-4 text-amber-600 flex-shrink-0"></i>
+            <span><strong>Modo Consulta (Fase Futura):</strong> O perfil <span id="readOnlyRoleName" class="font-semibold"></span> possui permissão apenas para visualizar e consultar informações. Ações de criação, edição e importação estão bloqueadas.</span>
+          </div>
+          <button onclick="document.getElementById('roleSelector').value='AMS'; changeUserRole('AMS')" class="underline font-semibold hover:text-amber-950 ml-3 whitespace-nowrap">Voltar para AMS</button>
+        </div>
+      </header>
+
+      <!-- MAIN VIEWPORT -->
+      <main id="mainContent" class="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto">
+        <!-- Renderizado dinamicamente via JS -->
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: WIZARD NOVO CADASTRO UNIFICADO (COMPANHIA + REDE + CANAIS)      -->
+  <!-- ===================================================================== -->
+  <div id="companyWizardModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden my-auto fade-in">
+      <!-- Header -->
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-600">Fluxo Unificado • Estrutura Comercial</span>
+          <h2 class="text-lg font-bold text-slate-900">Novo Cadastro de Companhia e Rede</h2>
+        </div>
+        <button onclick="closeCompanyWizard()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Stepper Visual 4 Etapas -->
+      <div class="px-6 py-4 bg-white border-b border-slate-100">
+        <div class="grid grid-cols-4 gap-2" id="companyStepperHeader">
+          <!-- Gerado via JS -->
+        </div>
+      </div>
+
+      <!-- Corpo do Stepper -->
+      <div id="companyWizardBody" class="p-6 max-h-[65vh] overflow-y-auto">
+        <!-- Gerado via JS -->
+      </div>
+
+      <!-- Footer Ações -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <button id="cwPrevBtn" onclick="prevCompanyStep()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100 transition">
+          Voltar
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeCompanyWizard()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 transition">
+            Cancelar
+          </button>
+          <button id="cwNextBtn" onclick="nextCompanyStep()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+            <span>Próxima Etapa</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DRAWER: VISUALIZAR / EDITAR COMPANHIA E REDE + HISTÓRICO              -->
+  <!-- ===================================================================== -->
+  <div id="companyDrawer" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden justify-end">
+    <div class="bg-white w-full max-w-2xl h-full shadow-2xl flex flex-col fade-in">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="cdDrawerBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Ativo</span>
+            <span class="text-xs text-slate-500" id="cdDrawerSubtitle">ID #101</span>
+          </div>
+          <h2 class="text-lg font-bold text-slate-900 mt-0.5" id="cdDrawerTitle">Detalhes da Companhia e Rede</h2>
+        </div>
+        <button onclick="closeCompanyDrawer()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Abas: Dados Cadastrais | Histórico de Alterações -->
+      <div class="px-6 border-b border-slate-200 flex gap-6 bg-white">
+        <button onclick="switchCompanyDrawerTab('dados')" id="cdTabDados" class="py-3 text-sm font-semibold border-b-2 border-brand-600 text-brand-600 transition">
+          Dados Cadastrais
+        </button>
+        <button onclick="switchCompanyDrawerTab('historico')" id="cdTabHistorico" class="py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5">
+          <span>Histórico de Alterações</span>
+          <span id="cdHistoryCount" class="text-xs px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600">0</span>
+        </button>
+      </div>
+
+      <!-- Conteúdo Drawer -->
+      <div id="companyDrawerBody" class="flex-1 p-6 overflow-y-auto">
+        <!-- Gerado via JS -->
+      </div>
+
+      <!-- Footer -->
+      <div id="companyDrawerFooter" class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+        <!-- Gerado via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL / DRAWER: CADASTRO E EDIÇÃO MANUAL DE PDV + HISTÓRICO           -->
+  <!-- ===================================================================== -->
+  <div id="pdvModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden my-auto fade-in">
+      <!-- Header -->
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-600">Módulo 2 • Gestão de Pontos de Venda</span>
+          <h2 id="pdvModalTitle" class="text-lg font-bold text-slate-900">Novo Cadastro de PDV</h2>
+        </div>
+        <button onclick="closePdvModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Abas quando em Edição/Visualização -->
+      <div id="pdvModalTabs" class="px-6 border-b border-slate-200 flex gap-6 bg-white">
+        <button onclick="switchPdvModalTab('formulario')" id="pdvTabForm" class="py-3 text-sm font-semibold border-b-2 border-brand-600 text-brand-600">
+          Ficha Cadastral & Operadoras
+        </button>
+        <button onclick="switchPdvModalTab('historico')" id="pdvTabHist" class="py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <span>Histórico de Alterações</span>
+          <span id="pdvHistCount" class="text-xs px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600">0</span>
+        </button>
+      </div>
+
+      <!-- Corpo -->
+      <div id="pdvModalBody" class="p-6 max-h-[68vh] overflow-y-auto">
+        <!-- Gerado via JS -->
+      </div>
+
+      <!-- Footer -->
+      <div id="pdvModalFooter" class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+        <!-- Gerado via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: WIZARD IMPORTAÇÃO E ATUALIZAÇÃO EM MASSA DE PDVs (4 ETAPAS)    -->
+  <!-- ===================================================================== -->
+  <div id="importWizardModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl overflow-hidden my-auto fade-in">
+      <!-- Header -->
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-600">Operações em Massa • XLSX</span>
+          <h2 class="text-lg font-bold text-slate-900">Importação e Atualização em Massa de PDVs</h2>
+        </div>
+        <button onclick="closeImportWizard()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Stepper 4 Etapas -->
+      <div class="px-6 py-4 bg-white border-b border-slate-100">
+        <div class="grid grid-cols-4 gap-2" id="importStepperHeader">
+          <!-- Gerado via JS -->
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div id="importWizardBody" class="p-6 max-h-[65vh] overflow-y-auto">
+        <!-- Gerado via JS -->
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <button id="impPrevBtn" onclick="prevImportStep()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100 transition">
+          Voltar
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeImportWizard()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 transition">
+            Cancelar
+          </button>
+          <button id="impNextBtn" onclick="nextImportStep()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+            <span>Continuar</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: DETALHES DE LOTE DE IMPORTAÇÃO                                 -->
+  <!-- ===================================================================== -->
+  <div id="importDetailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden fade-in">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900" id="impDetailTitle">Detalhes do Processamento</h3>
+        <button onclick="document.getElementById('importDetailModal').classList.add('hidden'); document.getElementById('importDetailModal').classList.remove('flex')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="importDetailBody" class="p-6 space-y-4 max-h-[70vh] overflow-y-auto text-sm"></div>
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="document.getElementById('importDetailModal').classList.add('hidden'); document.getElementById('importDetailModal').classList.remove('flex')" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DA APLICAÇÃO (MOCK DATA, ESTADO, RENDERIZAÇÃO E INTERAÇÕES)    -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. ESTADO GLOBAL & DADOS INICIAIS REALISTAS (PROJETO ORIGEM 360)
+    // -----------------------------------------------------------------------
+    const state = {
+      currentView: 'companias', // 'companias' | 'pdvs' | 'importacoes' | 'auditoria'
+      role: 'AMS', // 'AMS' | 'Sustentação' | 'Rede' | 'Operadora'
+      uiState: 'normal', // 'normal' | 'loading' | 'empty' | 'error'
+      sidebarCollapsed: false,
+      globalSearch: '',
+
+      // Filtros Módulo 1: Companhias e Redes
+      companyFilters: {
+        sigla: '',
+        rede: '',
+        cnpj: '',
+        regiao: '',
+        estado: '',
+        canal: '',
+        status: ''
+      },
+      companySort: { field: 'ultimaAlteracao', dir: 'desc' },
+      companyPage: 1,
+      companyPageSize: 5,
+
+      // Filtros Módulo 2: PDVs
+      pdvFilters: {
+        nome: '',
+        cnpj: '',
+        rede: '',
+        operadora: '',
+        canal: '',
+        regional: '',
+        status: ''
+      },
+      pdvPage: 1,
+      pdvPageSize: 6,
+
+      // Filtros Auditoria Geral
+      auditFilters: {
+        entidade: '',
+        origem: ''
+      },
+
+      // Dados Mock: Companhias e Redes
+      companiesNetworks: [
+        {
+          id: 101,
+          companhia: {
+            nome: 'Grupo Via Varejo Telecom',
+            razaoSocial: 'Via Varejo Telecomunicações S.A.',
+            nomeCorporativo: 'VIA TELECOM CORP',
+            cnpj: '33.041.260/0001-65',
+            slug: 'grupo-via-varejo-telecom',
+            observacoes: 'Parceiro estratégico nacional multicanal.'
+          },
+          rede: {
+            nome: 'Casas Bahia Mobile',
+            razaoSocial: 'CB Comércio de Eletrônicos Ltda',
+            nomeCorporativo: 'REDE CASAS BAHIA',
+            cnpj: '33.041.260/0042-30',
+            cep: '09520-010',
+            endereco: 'Rua João Pessoa',
+            numero: '83',
+            bairro: 'Centro',
+            cidade: 'São Caetano do Sul',
+            uf: 'SP'
+          },
+          canais: ['Varejo', 'Brand Shop'],
+          status: 'Ativo',
+          criadoEm: '12/10/2026 09:15',
+          ultimaAlteracao: '28/11/2026 16:40',
+          usuarioUltimaAlteracao: 'camila.souza@origem360.com.br'
+        },
+        {
+          id: 102,
+          companhia: {
+            nome: 'Magalu Conectividade',
+            razaoSocial: 'Magazine Luiza S.A.',
+            nomeCorporativo: 'MAGALU S.A.',
+            cnpj: '47.960.950/0001-21',
+            slug: 'magalu-conectividade',
+            observacoes: 'Operação focada em grandes centros e interior SP/MG.'
+          },
+          rede: {
+            nome: 'Magalu Lojas Físicas',
+            razaoSocial: 'Magazine Luiza Operações Regionais Ltda',
+            nomeCorporativo: 'REDE MAGALU',
+            cnpj: '47.960.950/0108-60',
+            cep: '14400-490',
+            endereco: 'Rua Voluntários da Franca',
+            numero: '1465',
+            bairro: 'Centro',
+            cidade: 'Franca',
+            uf: 'SP'
+          },
+          canais: ['Varejo'],
+          status: 'Ativo',
+          criadoEm: '15/10/2026 11:20',
+          ultimaAlteracao: '30/11/2026 10:12',
+          usuarioUltimaAlteracao: 'rafael.lima@origem360.com.br'
+        },
+        {
+          id: 103,
+          companhia: {
+            nome: 'Allied Brasil Distribuição',
+            razaoSocial: 'Allied Tecnologia Brasil S.A.',
+            nomeCorporativo: 'ALLIED BRASIL',
+            cnpj: '20.247.322/0001-47',
+            slug: 'allied-brasil',
+            observacoes: 'Gestão de quiosques e lojas próprias operadora.'
+          },
+          rede: {
+            nome: 'Allied Brand Shops',
+            razaoSocial: 'Allied Varejo Especializado Ltda',
+            nomeCorporativo: 'ALLIED BRAND SHOPS',
+            cnpj: '20.247.322/0015-42',
+            cep: '04578-000',
+            endereco: 'Av. das Nações Unidas',
+            numero: '12901',
+            bairro: 'Brooklin Paulista',
+            cidade: 'São Paulo',
+            uf: 'SP'
+          },
+          canais: ['Brand Shop', 'Agent Sales'],
+          status: 'Ativo',
+          criadoEm: '02/11/2026 14:05',
+          ultimaAlteracao: '01/12/2026 08:50',
+          usuarioUltimaAlteracao: 'camila.souza@origem360.com.br'
+        },
+        {
+          id: 104,
+          companhia: {
+            nome: 'NorteSul Agentes Autorizados',
+            razaoSocial: 'NorteSul Telecom Comércio e Serviços Ltda',
+            nomeCorporativo: 'NORTESUL HOLDING',
+            cnpj: '14.892.110/0001-09',
+            slug: 'nortesul-agentes',
+            observacoes: 'Rede regional Sul e Centro-Oeste.'
+          },
+          rede: {
+            nome: 'NorteSul Express',
+            razaoSocial: 'NorteSul Express Sul Ltda',
+            nomeCorporativo: 'REDE NORTESUL',
+            cnpj: '14.892.110/0004-51',
+            cep: '80010-000',
+            endereco: 'Rua XV de Novembro',
+            numero: '510',
+            bairro: 'Centro',
+            cidade: 'Curitiba',
+            uf: 'PR'
+          },
+          canais: ['Agent Sales'],
+          status: 'Inativo',
+          criadoEm: '05/11/2026 17:30',
+          ultimaAlteracao: '20/11/2026 09:15',
+          usuarioUltimaAlteracao: 'suporte.sustentacao@origem360.com.br'
+        },
+        {
+          id: 105,
+          companhia: {
+            nome: 'Pernambucanas Telecom',
+            razaoSocial: 'Arthur Lundgren Tecidos S.A.',
+            nomeCorporativo: 'PERNAMBUCANAS',
+            cnpj: '61.099.834/0001-90',
+            slug: 'pernambucanas-telecom',
+            observacoes: 'Expansão nacional de chips e aparelhos.'
+          },
+          rede: {
+            nome: 'Pernambucanas Varejo',
+            razaoSocial: 'Arthur Lundgren Lojas Ltda',
+            nomeCorporativo: 'REDE PERNAMBUCANAS',
+            cnpj: '61.099.834/0290-01',
+            cep: '01046-010',
+            endereco: 'Rua Conselheiro Crispiniano',
+            numero: '120',
+            bairro: 'República',
+            cidade: 'São Paulo',
+            uf: 'SP'
+          },
+          canais: ['Varejo', 'Agent Sales'],
+          status: 'Ativo',
+          criadoEm: '18/11/2026 10:00',
+          ultimaAlteracao: '29/11/2026 15:22',
+          usuarioUltimaAlteracao: 'rafael.lima@origem360.com.br'
+        },
+        {
+          id: 106,
+          companhia: {
+            nome: 'Fast Shop Premium',
+            razaoSocial: 'Fast Shop S.A.',
+            nomeCorporativo: 'FAST SHOP CORP',
+            cnpj: '43.708.379/0001-00',
+            slug: 'fast-shop-premium',
+            observacoes: 'Lojas conceito em shoppings tier 1.'
+          },
+          rede: {
+            nome: 'Fast Shop Concept',
+            razaoSocial: 'Fast Shop Operações Shopping Ltda',
+            nomeCorporativo: 'FAST SHOP CONCEPT',
+            cnpj: '43.708.379/0054-02',
+            cep: '04543-907',
+            endereco: 'Av. Presidente Juscelino Kubitschek',
+            numero: '2041',
+            bairro: 'Vila Nova Conceição',
+            cidade: 'São Paulo',
+            uf: 'SP'
+          },
+          canais: ['Varejo', 'Brand Shop'],
+          status: 'Ativo',
+          criadoEm: '21/11/2026 13:45',
+          ultimaAlteracao: '01/12/2026 11:05',
+          usuarioUltimaAlteracao: 'camila.souza@origem360.com.br'
+        }
+      ],
+
+      // Dados Mock: PDVs
+      pdvs: [
+        {
+          id: 5001,
+          nome: 'CB Shopping Morumbi - Lj 142',
+          razaoSocial: 'CB Comércio de Eletrônicos Ltda - Filial 142',
+          cnpj: '33.041.260/0142-05',
+          redeId: 101,
+          redeNome: 'Casas Bahia Mobile',
+          cep: '04707-900',
+          endereco: 'Av. Roque Petroni Júnior',
+          numero: '1089',
+          cidade: 'São Paulo',
+          uf: 'SP',
+          status: 'Ativo',
+          canal: 'Varejo',
+          operadoras: ['Claro', 'TIM'],
+          claro: {
+            codigoClaro: 'CLR-SP-8841',
+            regionalClaro: 'SP Capital',
+            agencia: 'AG-012 Sul',
+            lojaHabitada: 'Sim'
+          },
+          tim: {
+            custCode: 'TIM-994021',
+            regionalTIM: 'SP'
+          },
+          criadoEm: '14/10/2026 10:30',
+          ultimaAlteracao: '01/12/2026 09:15',
+          usuarioUltimaAlteracao: 'camila.souza@origem360.com.br'
+        },
+        {
+          id: 5002,
+          nome: 'Allied Brand Shop BarraShopping',
+          razaoSocial: 'Allied Varejo Especializado Ltda - Filial RJ04',
+          cnpj: '20.247.322/0019-76',
+          redeId: 103,
+          redeNome: 'Allied Brand Shops',
+          cep: '22631-004',
+          endereco: 'Av. das Américas',
+          numero: '4666',
+          cidade: 'Rio de Janeiro',
+          uf: 'RJ',
+          status: 'Ativo',
+          canal: 'Brand Shop',
+          operadoras: ['Claro'],
+          claro: {
+            codigoClaro: 'CLR-RJ-3012',
+            regionalClaro: 'RJ / ES',
+            agencia: 'AG-044 Barra',
+            lojaHabitada: 'Sim'
+          },
+          tim: {
+            custCode: '',
+            regionalTIM: ''
+          },
+          criadoEm: '04/11/2026 15:10',
+          ultimaAlteracao: '29/11/2026 18:00',
+          usuarioUltimaAlteracao: 'rafael.lima@origem360.com.br'
+        },
+        {
+          id: 5003,
+          nome: 'Magalu Savassi Belo Horizonte',
+          razaoSocial: 'Magazine Luiza Operações Regionais Ltda - Filial 309',
+          cnpj: '47.960.950/0309-71',
+          redeId: 102,
+          redeNome: 'Magalu Lojas Físicas',
+          cep: '30112-010',
+          endereco: 'Av. Cristóvão Colombo',
+          numero: '410',
+          cidade: 'Belo Horizonte',
+          uf: 'MG',
+          status: 'Ativo',
+          canal: 'Varejo',
+          operadoras: ['TIM'],
+          claro: {
+            codigoClaro: '',
+            regionalClaro: '',
+            agencia: '',
+            lojaHabitada: 'Não'
+          },
+          tim: {
+            custCode: 'TIM-771204',
+            regionalTIM: 'MG'
+          },
+          criadoEm: '10/11/2026 09:40',
+          ultimaAlteracao: '27/11/2026 14:20',
+          usuarioUltimaAlteracao: 'importacao.automatica@origem360.com.br'
+        },
+        {
+          id: 5004,
+          nome: 'NorteSul Quiosque Batel',
+          razaoSocial: 'NorteSul Express Sul Ltda - Filial 08',
+          cnpj: '14.892.110/0008-85',
+          redeId: 104,
+          redeNome: 'NorteSul Express',
+          cep: '80420-090',
+          endereco: 'Av. do Batel',
+          numero: '1868',
+          cidade: 'Curitiba',
+          uf: 'PR',
+          status: 'Inativo',
+          canal: 'Agent Sales',
+          operadoras: ['Claro', 'TIM'],
+          claro: {
+            codigoClaro: 'CLR-PR-1109',
+            regionalClaro: 'Sul',
+            agencia: 'AG-081 Curitiba',
+            lojaHabitada: 'Não'
+          },
+          tim: {
+            custCode: 'TIM-550198',
+            regionalTIM: 'PR'
+          },
+          criadoEm: '12/11/2026 11:05',
+          ultimaAlteracao: '25/11/2026 16:45',
+          usuarioUltimaAlteracao: 'suporte.sustentacao@origem360.com.br'
+        },
+        {
+          id: 5005,
+          nome: 'Pernambucanas Paulista Center 3',
+          razaoSocial: 'Arthur Lundgren Lojas Ltda - Filial 019',
+          cnpj: '61.099.834/0019-10',
+          redeId: 105,
+          redeNome: 'Pernambucanas Varejo',
+          cep: '01310-100',
+          endereco: 'Av. Paulista',
+          numero: '2064',
+          cidade: 'São Paulo',
+          uf: 'SP',
+          status: 'Ativo',
+          canal: 'Varejo',
+          operadoras: ['Claro', 'TIM'],
+          claro: {
+            codigoClaro: 'CLR-SP-9015',
+            regionalClaro: 'SP Capital',
+            agencia: 'AG-003 Paulista',
+            lojaHabitada: 'Sim'
+          },
+          tim: {
+            custCode: 'TIM-998120',
+            regionalTIM: 'SP'
+          },
+          criadoEm: '20/11/2026 14:12',
+          ultimaAlteracao: '30/11/2026 17:33',
+          usuarioUltimaAlteracao: 'camila.souza@origem360.com.br'
+        }
+      ],
+
+      // Dados Mock: Histórico de Importações
+      importHistory: [
+        {
+          id: 'IMP-2026-089',
+          data: '01/12/2026',
+          hora: '10:14',
+          usuario: 'camila.souza@origem360.com.br',
+          arquivo: 'carga_novos_pdvs_sp_dez26.xlsx',
+          tipoOperacao: 'Inclusão em Massa',
+          totalProcessado: 450,
+          totalCriado: 442,
+          totalAtualizado: 0,
+          totalRejeitado: 8,
+          status: 'Concluído com Erros',
+          detalhesErros: [
+            { linha: 18, cnpj: '12.345.678/0001-99', campo: 'CNPJ', motivo: 'CNPJ inválido ou dígito verificador incorreto' },
+            { linha: 42, cnpj: '33.041.260/0142-05', campo: 'CNPJ', motivo: 'PDV já cadastrado na base (use modo Atualização)' },
+            { linha: 109, cnpj: '47.960.950/0411-00', campo: 'Código Claro', motivo: 'Código Claro obrigatório quando operadora Claro está habilitada' }
+          ]
+        },
+        {
+          id: 'IMP-2026-088',
+          data: '30/11/2026',
+          hora: '16:45',
+          usuario: 'rafael.lima@origem360.com.br',
+          arquivo: 'atualizacao_regionais_tim_sul.xlsx',
+          tipoOperacao: 'Atualização em Massa',
+          totalProcessado: 1280,
+          totalCriado: 0,
+          totalAtualizado: 1280,
+          totalRejeitado: 0,
+          status: 'Concluído',
+          detalhesErros: []
+        },
+        {
+          id: 'IMP-2026-087',
+          data: '29/11/2026',
+          hora: '11:02',
+          usuario: 'suporte.sustentacao@origem360.com.br',
+          arquivo: 'lote_brandshops_nordeste_v2.xlsx',
+          tipoOperacao: 'Inclusão em Massa',
+          totalProcessado: 85,
+          totalCriado: 0,
+          totalAtualizado: 0,
+          totalRejeitado: 85,
+          status: 'Falhou',
+          detalhesErros: [
+            { linha: 1, cnpj: '-', campo: 'Estrutura Planilha', motivo: 'Coluna obrigatória "CustCode" ausente no cabeçalho do template' }
+          ]
+        },
+        {
+          id: 'IMP-2026-086',
+          data: '28/11/2026',
+          hora: '09:30',
+          usuario: 'camila.souza@origem360.com.br',
+          arquivo: 'saneamento_loja_habitada_claro.xlsx',
+          tipoOperacao: 'Atualização em Massa',
+          totalProcessado: 310,
+          totalCriado: 0,
+          totalAtualizado: 310,
+          totalRejeitado: 0,
+          status: 'Concluído',
+          detalhesErros: []
+        }
+      ],
+
+      // Dados Mock: Auditoria (Histórico de Alterações)
+      auditLogs: [
+        {
+          id: 901,
+          entidadeTipo: 'Rede',
+          entidadeId: 103,
+          entidadeNome: 'Allied Brand Shops',
+          campo: 'Canal',
+          valorAnterior: 'Brand Shop',
+          valorNovo: 'Brand Shop, Agent Sales',
+          usuario: 'camila.souza@origem360.com.br',
+          data: '01/12/2026',
+          hora: '08:50',
+          origem: 'Tela'
+        },
+        {
+          id: 902,
+          entidadeTipo: 'PDV',
+          entidadeId: 5001,
+          entidadeNome: 'CB Shopping Morumbi - Lj 142',
+          campo: 'Loja Habitada (Claro)',
+          valorAnterior: 'Não',
+          valorNovo: 'Sim',
+          usuario: 'camila.souza@origem360.com.br',
+          data: '01/12/2026',
+          hora: '09:15',
+          origem: 'Tela'
+        },
+        {
+          id: 903,
+          entidadeTipo: 'PDV',
+          entidadeId: 5003,
+          entidadeNome: 'Magalu Savassi Belo Horizonte',
+          campo: 'Regional TIM',
+          valorAnterior: 'SP',
+          valorNovo: 'MG',
+          usuario: 'importacao.automatica@origem360.com.br',
+          data: '27/11/2026',
+          hora: '14:20',
+          origem: 'Importação'
+        },
+        {
+          id: 904,
+          entidadeTipo: 'Companhia',
+          entidadeId: 101,
+          entidadeNome: 'Grupo Via Varejo Telecom',
+          campo: 'Nome Corporativo',
+          valorAnterior: 'VIA VAREJO S.A.',
+          valorNovo: 'VIA TELECOM CORP',
+          usuario: 'camila.souza@origem360.com.br',
+          data: '28/11/2026',
+          hora: '16:40',
+          origem: 'Tela'
+        },
+        {
+          id: 905,
+          entidadeTipo: 'Rede',
+          entidadeId: 104,
+          entidadeNome: 'NorteSul Express',
+          campo: 'Status',
+          valorAnterior: 'Ativo',
+          valorNovo: 'Inativo',
+          usuario: 'suporte.sustentacao@origem360.com.br',
+          data: '20/11/2026',
+          hora: '09:15',
+          origem: 'Processo Automático'
+        },
+        {
+          id: 906,
+          entidadeTipo: 'PDV',
+          entidadeId: 5005,
+          entidadeNome: 'Pernambucanas Paulista Center 3',
+          campo: 'Agência Claro',
+          valorAnterior: 'AG-001 Centro',
+          valorNovo: 'AG-003 Paulista',
+          usuario: 'integracao.claro@origem360.com.br',
+          data: '30/11/2026',
+          hora: '17:33',
+          origem: 'Integração'
+        }
+      ]
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. UTILITÁRIOS DE FORMATAÇÃO, PERMISSÃO E FEEDBACK
+    // -----------------------------------------------------------------------
+    function canEdit() {
+      return state.role === 'AMS' || state.role === 'Sustentação';
+    }
+
+    function getCurrentTimestamp() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return {
+        data: `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`,
+        hora: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+        full: `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`
+      };
+    }
+
+    function getCurrentUserEmail() {
+      if (state.role === 'AMS') return 'ams.operacoes@origem360.com.br';
+      if (state.role === 'Sustentação') return 'sustentacao.n2@origem360.com.br';
+      return 'consulta.externa@origem360.com.br';
+    }
+
+    function formatCNPJ(value) {
+      const digits = value.replace(/\D/g, '').slice(0, 14);
+      return digits
+        .replace(/^(\d{2})(\d)/, '$1.$2')
+        .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+        .replace(/\.(\d{3})(\d)/, '.$1/$2')
+        .replace(/(\d{4})(\d)/, '$1-$2');
+    }
+
+    function formatCEP(value) {
+      const digits = value.replace(/\D/g, '').slice(0, 8);
+      return digits.replace(/^(\d{5})(\d)/, '$1-$2');
+    }
+
+    function showToast(title, message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        info: 'bg-slate-900 text-white border-brand-500',
+        warning: 'bg-amber-950 text-amber-50 border-amber-500',
+        error: 'bg-rose-950 text-rose-50 border-rose-500'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        info: 'info',
+        warning: 'alert-triangle',
+        error: 'x-circle'
+      };
+      const iconColors = {
+        success: 'text-emerald-400',
+        info: 'text-brand-400',
+        warning: 'text-amber-400',
+        error: 'text-rose-400'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto border-l-4 ${colors[type]} rounded-xl shadow-xl p-3.5 flex items-start gap-3 fade-in`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type]}" class="w-5 h-5 ${iconColors[type]} flex-shrink-0 mt-0.5"></i>
+        <div class="flex-1 text-xs">
+          <p class="font-semibold text-sm">${title}</p>
+          <p class="text-slate-300 mt-0.5 leading-relaxed">${message}</p>
+        </div>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 4200);
+    }
+
+    function registerAudit(entidadeTipo, entidadeId, entidadeNome, campo, valorAnterior, valorNovo, origem = 'Tela') {
+      const ts = getCurrentTimestamp();
+      state.auditLogs.unshift({
+        id: Date.now() + Math.floor(Math.random() * 100),
+        entidadeTipo,
+        entidadeId,
+        entidadeNome,
+        campo,
+        valorAnterior: valorAnterior || '—',
+        valorNovo: valorNovo || '—',
+        usuario: getCurrentUserEmail(),
+        data: ts.data,
+        hora: ts.hora,
+        origem
+      });
+    }
+
+    // Simulação de busca de CEP automática
+    const mockCepDatabase = {
+      '01310-100': { endereco: 'Av. Paulista', bairro: 'Bela Vista', cidade: 'São Paulo', uf: 'SP' },
+      '20040-002': { endereco: 'Av. Rio Branco', bairro: 'Centro', cidade: 'Rio de Janeiro', uf: 'RJ' },
+      '30130-003': { endereco: 'Av. Afonso Pena', bairro: 'Centro', cidade: 'Belo Horizonte', uf: 'MG' },
+      '80010-000': { endereco: 'Rua XV de Novembro', bairro: 'Centro', cidade: 'Curitiba', uf: 'PR' },
+      '40020-000': { endereco: 'Praça da Sé', bairro: 'Centro Histórico', cidade: 'Salvador', uf: 'BA' }
+    };
+
+    function lookupCepData(cep) {
+      const clean = formatCEP(cep);
+      if (mockCepDatabase[clean]) return mockCepDatabase[clean];
+      return {
+        endereco: 'Av. Empresarial Origem 360',
+        bairro: 'Distrito Comercial',
+        cidade: 'São Paulo',
+        uf: 'SP'
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. NAVEGAÇÃO, SIDEBAR, RBAC E ESTADOS DE INTERFACE
+    // -----------------------------------------------------------------------
+    function navigateTo(view) {
+      state.currentView = view;
+      updateNavHighlight();
+      renderMain();
+    }
+
+    function updateNavHighlight() {
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isTarget = btn.getAttribute('data-nav') === state.currentView;
+        if (isTarget) {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white shadow-md shadow-brand-600/25 transition';
+        } else {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition';
+        }
+      });
+    }
+
+    function toggleSidebar() {
+      state.sidebarCollapsed = !state.sidebarCollapsed;
+      const sidebar = document.getElementById('sidebar');
+      const labels = document.querySelectorAll('.sidebar-label');
+      if (state.sidebarCollapsed) {
+        sidebar.classList.remove('lg:w-64');
+        sidebar.classList.add('lg:w-20');
+        labels.forEach(el => el.classList.add('lg:hidden'));
+      } else {
+        sidebar.classList.remove('lg:w-20');
+        sidebar.classList.add('lg:w-64');
+        labels.forEach(el => el.classList.remove('lg:hidden'));
+      }
+    }
+
+    function changeUserRole(newRole) {
+      state.role = newRole;
+      const banner = document.getElementById('readOnlyBanner');
+      if (!canEdit()) {
+        banner.classList.remove('hidden');
+        document.getElementById('readOnlyRoleName').textContent = newRole;
+      } else {
+        banner.classList.add('hidden');
+      }
+      renderMain();
+      showToast('Perfil de Acesso Alterado', `Você agora está operando como ${newRole}.`, 'info');
+    }
+
+    function setUiState(newState) {
+      state.uiState = newState;
+      document.querySelectorAll('.ui-state-btn').forEach(btn => {
+        if (btn.getAttribute('data-uistate') === newState) {
+          btn.className = 'ui-state-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-white text-brand-700 shadow-sm';
+        } else {
+          btn.className = 'ui-state-btn px-2.5 py-1 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900';
+        }
+      });
+      renderMain();
+    }
+
+    function handleGlobalSearch(query) {
+      state.globalSearch = query.trim().toLowerCase();
+      state.companyPage = 1;
+      state.pdvPage = 1;
+      renderMain();
+    }
+
+    function showRoadmapNotice(moduleName) {
+      showToast(
+        `Módulo Futuro: ${moduleName}`,
+        'Este módulo faz parte da expansão do ecossistema Origem 360 e utilizará os mesmos componentes desta base.',
+        'info'
+      );
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. COMPONENTES REUTILIZÁVEIS (BADGES, ESTADOS DE TELA, EXPORTAÇÃO)
+    // -----------------------------------------------------------------------
+    function renderCanalBadge(canal, neutral = false) {
+      if (neutral) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border bg-slate-100 text-slate-700 border-slate-200">${canal}</span>`;
+      }
+      const map = {
+        'Varejo': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Brand Shop': 'bg-purple-50 text-purple-700 border-purple-200',
+        'Agent Sales': 'bg-amber-50 text-amber-700 border-amber-200'
+      };
+      const cls = map[canal] || 'bg-slate-100 text-slate-700 border-slate-200';
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${cls}">${canal}</span>`;
+    }
+
+    function renderOperadoraBadge(op, neutral = false) {
+      if (neutral) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border bg-slate-100 text-slate-700 border-slate-200">${op}</span>`;
+      }
+      if (op === 'Claro') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>Claro</span>`;
+      }
+      if (op === 'TIM') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200"><span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span>TIM</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700">${op}</span>`;
+    }
+
+    function renderStatusBadge(status) {
+      if (status === 'Ativo' || status === 'Concluído') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${status}</span>`;
+      }
+      if (status === 'Concluído com Erros' || status === 'Processando') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>${status}</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>${status}</span>`;
+    }
+
+    function renderSpecialUiState(entityLabel) {
+      if (state.uiState === 'loading') {
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 shadow-xs space-y-4">
+            <div class="flex items-center gap-3 text-brand-600">
+              <i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>
+              <span class="text-sm font-semibold">Carregando registros de ${entityLabel} em alta escala...</span>
+            </div>
+            <div class="space-y-3 animate-pulse">
+              <div class="h-10 bg-slate-100 rounded-xl w-full"></div>
+              <div class="h-12 bg-slate-50 rounded-xl w-full"></div>
+              <div class="h-12 bg-slate-100 rounded-xl w-full"></div>
+              <div class="h-12 bg-slate-50 rounded-xl w-full"></div>
+              <div class="h-12 bg-slate-100 rounded-xl w-full"></div>
+            </div>
+          </div>
+        `;
+      }
+      if (state.uiState === 'empty') {
+        return `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center shadow-xs">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="folder-open" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Nenhum registro encontrado</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">Não há dados cadastrados ou nenhum item corresponde aos filtros aplicados nesta visualização.</p>
+            <div class="mt-5 flex items-center justify-center gap-3">
+              <button onclick="setUiState('normal')" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition">
+                Restaurar Dados de Exemplo
+              </button>
+            </div>
+          </div>
+        `;
+      }
+      if (state.uiState === 'error') {
+        return `
+          <div class="bg-rose-50/60 rounded-2xl border border-rose-200 p-10 text-center shadow-xs">
+            <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="server-crash" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-base font-bold text-rose-950">Falha ao consultar serviço de ${entityLabel}</h3>
+            <p class="text-sm text-rose-700 max-w-md mx-auto mt-1">Tempo limite excedido ao comunicar com a API da Estrutura Comercial (Código: ERR_TIMEOUT_360). Nenhuma alteração foi perdida.</p>
+            <div class="mt-5 flex items-center justify-center gap-3">
+              <button onclick="setUiState('normal')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition flex items-center gap-2">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                <span>Tentar Novamente</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+      return null;
+    }
+
+    function triggerExport(moduleName, format, count) {
+      const ts = getCurrentTimestamp();
+      registerAudit(
+        moduleName,
+        0,
+        `Exportação (${count} registros)`,
+        `Formato ${format}`,
+        '—',
+        `Arquivo ${moduleName.toLowerCase()}_${ts.data.replace(/\//g, '')}.${format.toLowerCase()}`,
+        'Tela'
+      );
+      showToast(
+        `Exportação ${format} Concluída`,
+        `${count} registro(s) filtrados de "${moduleName}" exportados com sucesso e registrados na auditoria.`,
+        'success'
+      );
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. RENDERIZAÇÃO PRINCIPAL POR TELA
+    // -----------------------------------------------------------------------
+    function renderMain() {
+      const main = document.getElementById('mainContent');
+      if (state.currentView === 'companias') {
+        main.innerHTML = renderCompaniesView();
+      } else if (state.currentView === 'pdvs') {
+        main.innerHTML = renderPdvsView();
+      } else if (state.currentView === 'importacoes') {
+        main.innerHTML = renderImportHistoryView();
+      } else if (state.currentView === 'auditoria') {
+        main.innerHTML = renderAuditView();
+      }
+      lucide.createIcons();
+    }
+
+    // =======================================================================
+    // TELA 01: GESTÃO DE COMPANHIAS E REDES
+    // =======================================================================
+    function getFilteredCompanies() {
+      return state.companiesNetworks.filter(item => {
+        const f = state.companyFilters;
+        const g = state.globalSearch;
+        if (g) {
+          const hay = `${item.companhia.nome} ${item.rede.nome} ${item.rede.cnpj} ${item.companhia.cnpj} ${item.rede.nomeCorporativo}`.toLowerCase();
+          if (!hay.includes(g)) return false;
+        }
+        if (f.sigla && !`${item.companhia.slug} ${item.companhia.nome}`.toLowerCase().includes(f.sigla.toLowerCase())) return false;
+        if (f.rede && !item.rede.nome.toLowerCase().includes(f.rede.toLowerCase())) return false;
+        if (f.cnpj && !item.rede.cnpj.includes(f.cnpj) && !item.companhia.cnpj.includes(f.cnpj)) return false;
+        if (f.regiao && !item.rede.cidade.toLowerCase().includes(f.regiao.toLowerCase())) return false;
+        if (f.estado && item.rede.uf !== f.estado) return false;
+        if (f.canal && !item.canais.includes(f.canal)) return false;
+        if (f.status && item.status !== f.status) return false;
+        return true;
+      });
+    }
+
+    function renderCompaniesView() {
+      const filtered = getFilteredCompanies();
+      const uniqueStates = [...new Set(state.companiesNetworks.map(item => item.rede.uf))].sort();
+      const hasActiveFilters = Object.values(state.companyFilters).some(Boolean);
+      const totalPages = Math.max(1, Math.ceil(filtered.length / state.companyPageSize));
+      if (state.companyPage > totalPages) state.companyPage = totalPages;
+      const start = (state.companyPage - 1) * state.companyPageSize;
+      const paginated = filtered.slice(start, start + state.companyPageSize);
+
+      const specialStateHtml = renderSpecialUiState('Companhias e Redes');
+
+      return `
+        <div class="space-y-5 fade-in">
+          <!-- Cabeçalho da Página -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+                <span>Estrutura Comercial</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                <span class="font-medium text-brand-600">Companhias e Redes</span>
+              </div>
+              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Gestão de Companhias e Redes</h1>
+              <p class="text-sm text-slate-500 mt-0.5">Administração unificada de grupos econômicos, redes comerciais e canais habilitados.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <!-- Dropdown Exportar -->
+              <div class="relative group">
+                <button class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold shadow-2xs transition flex items-center gap-2">
+                  <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>
+                  <span>Exportar</span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+                </button>
+                <div class="hidden group-hover:block absolute right-0 mt-1 w-48 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-20">
+                  <div class="px-3 py-1 text-[10px] font-semibold uppercase text-slate-400">Respeita filtros (${filtered.length})</div>
+                  <button onclick="triggerExport('Companhias e Redes', 'XLSX', ${filtered.length})" class="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 flex items-center gap-2">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Exportar Planilha (.XLSX)</span>
+                  </button>
+                  <button onclick="triggerExport('Companhias e Redes', 'CSV', ${filtered.length})" class="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 flex items-center gap-2">
+                    <i data-lucide="file-text" class="w-4 h-4 text-slate-500"></i>
+                    <span>Exportar Texto (.CSV)</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Botão Novo Cadastro -->
+              ${canEdit() ? `
+                <button onclick="openCompanyWizard()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/20 transition flex items-center gap-2">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Novo Cadastro</span>
+                </button>
+              ` : `
+                <button disabled class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-400 text-sm font-semibold cursor-not-allowed flex items-center gap-2" title="Disponível apenas para perfis AMS e Sustentação">
+                  <i data-lucide="lock" class="w-4 h-4"></i>
+                  <span>Novo Cadastro</span>
+                </button>
+              `}
+            </div>
+          </div>
+
+          <!-- Painel de Filtros -->
+          <div class="bg-white p-2 rounded-xl border border-slate-200 shadow-2xs" role="group" aria-label="Filtros de Companhias e Redes">
+            <div class="flex flex-wrap items-center gap-2">
+              <details class="relative">
+                <summary class="filter-chip flex items-center justify-center w-24 h-10 px-4 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-900 hover:bg-slate-50 cursor-pointer list-none ${state.companyFilters.sigla ? 'filter-chip-active' : ''}" aria-pressed="${state.companyFilters.sigla ? 'true' : 'false'}">Sigla</summary>
+                <div class="absolute left-0 top-full mt-2 w-96 max-w-[calc(100vw-2rem)] p-4 bg-white border border-slate-200 rounded-xl shadow-lg z-30">
+                  <label class="block text-sm font-semibold text-blue-600 mb-3" for="companyFilterSigla">Sigla</label>
+                  <input id="companyFilterSigla" type="text" value="${state.companyFilters.sigla}" oninput="state.companyFilters.sigla=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCompanyFilters()}" placeholder="Filtrar sigla..." class="filter-popover-field w-full px-3 py-1 text-base bg-white border-2 border-slate-300 rounded-lg placeholder:text-slate-300 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+                  <button type="button" onclick="this.closest('details').open=false; applyCompanyFilters()" class="mt-3 ml-auto flex w-fit items-center justify-center px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">Aplicar</button>
+                </div>
+              </details>
+              <details class="relative">
+                <summary class="filter-chip flex items-center justify-center w-24 h-10 px-4 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-900 hover:bg-slate-50 cursor-pointer list-none ${state.companyFilters.cnpj ? 'filter-chip-active' : ''}" aria-pressed="${state.companyFilters.cnpj ? 'true' : 'false'}">CNPJ</summary>
+                <div class="absolute left-0 top-full mt-2 w-96 max-w-[calc(100vw-2rem)] p-4 bg-white border border-slate-200 rounded-xl shadow-lg z-30">
+                  <label class="block text-sm font-semibold text-blue-600 mb-3" for="companyFilterCnpj">CNPJ</label>
+                  <input id="companyFilterCnpj" type="text" value="${state.companyFilters.cnpj}" oninput="state.companyFilters.cnpj=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCompanyFilters()}" placeholder="00.000.000/0000-00" class="filter-popover-field w-full px-3 py-1 text-base bg-white border-2 border-slate-300 rounded-lg placeholder:text-slate-300 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+                  <button type="button" onclick="this.closest('details').open=false; applyCompanyFilters()" class="mt-3 ml-auto flex w-fit items-center justify-center px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">Aplicar</button>
+                </div>
+              </details>
+              <details class="relative">
+                <summary class="filter-chip flex items-center justify-center w-24 h-10 px-4 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-900 hover:bg-slate-50 cursor-pointer list-none ${state.companyFilters.rede ? 'filter-chip-active' : ''}" aria-pressed="${state.companyFilters.rede ? 'true' : 'false'}">Rede</summary>
+                <div class="absolute left-0 top-full mt-2 w-96 max-w-[calc(100vw-2rem)] p-4 bg-white border border-slate-200 rounded-xl shadow-lg z-30">
+                  <label class="block text-sm font-semibold text-blue-600 mb-3" for="companyFilterRede">Rede</label>
+                  <input id="companyFilterRede" type="text" value="${state.companyFilters.rede}" oninput="state.companyFilters.rede=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCompanyFilters()}" placeholder="Filtrar rede..." class="filter-popover-field w-full px-3 py-1 text-base bg-white border-2 border-slate-300 rounded-lg placeholder:text-slate-300 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+                  <button type="button" onclick="this.closest('details').open=false; applyCompanyFilters()" class="mt-3 ml-auto flex w-fit items-center justify-center px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">Aplicar</button>
+                </div>
+              </details>
+              <details class="relative">
+                <summary class="filter-chip flex items-center justify-center w-24 h-10 px-4 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-900 hover:bg-slate-50 cursor-pointer list-none ${state.companyFilters.regiao ? 'filter-chip-active' : ''}" aria-pressed="${state.companyFilters.regiao ? 'true' : 'false'}">Região</summary>
+                <div class="absolute left-0 top-full mt-2 w-96 max-w-[calc(100vw-2rem)] p-4 bg-white border border-slate-200 rounded-xl shadow-lg z-30">
+                  <label class="block text-sm font-semibold text-blue-600 mb-3" for="companyFilterRegiao">Região</label>
+                  <input id="companyFilterRegiao" type="text" value="${state.companyFilters.regiao}" oninput="state.companyFilters.regiao=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCompanyFilters()}" placeholder="Filtrar cidade..." class="filter-popover-field w-full px-3 py-1 text-base bg-white border-2 border-slate-300 rounded-lg placeholder:text-slate-300 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+                  <button type="button" onclick="this.closest('details').open=false; applyCompanyFilters()" class="mt-3 ml-auto flex w-fit items-center justify-center px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">Aplicar</button>
+                </div>
+              </details>
+              <details class="relative">
+                <summary class="filter-chip flex items-center justify-center w-24 h-10 px-4 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-900 hover:bg-slate-50 cursor-pointer list-none ${state.companyFilters.estado ? 'filter-chip-active' : ''}" aria-pressed="${state.companyFilters.estado ? 'true' : 'false'}">Estado</summary>
+                <div class="absolute left-0 top-full mt-2 w-96 max-w-[calc(100vw-2rem)] p-4 bg-white border border-slate-200 rounded-xl shadow-lg z-30">
+                  <label class="block text-sm font-semibold text-blue-600 mb-3" for="companyFilterEstado">Estado</label>
+                  <select id="companyFilterEstado" onchange="state.companyFilters.estado=this.value" class="filter-popover-field w-full px-3 py-2.5 text-base bg-white border-2 border-slate-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
+                    <option value="">Todos</option>
+                    ${uniqueStates.map(uf => `<option value="${uf}" ${state.companyFilters.estado === uf ? 'selected' : ''}>${uf}</option>`).join('')}
+                  </select>
+                  <button type="button" onclick="this.closest('details').open=false; applyCompanyFilters()" class="mt-3 ml-auto flex w-fit items-center justify-center px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">Aplicar</button>
+                </div>
+              </details>
+              <details class="relative">
+                <summary class="filter-chip flex items-center justify-center h-10 px-4 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-900 hover:bg-slate-50 cursor-pointer list-none ${state.companyFilters.canal || state.companyFilters.status ? 'filter-chip-active' : ''}" aria-pressed="${state.companyFilters.canal || state.companyFilters.status ? 'true' : 'false'}">Mais filtros</summary>
+                <div class="absolute left-0 top-full mt-2 w-96 max-w-[calc(100vw-2rem)] p-4 bg-white border border-slate-200 rounded-xl shadow-lg z-30 space-y-3">
+                  <div>
+                    <label class="block text-sm font-semibold text-blue-600 mb-3" for="companyFilterCanal">Canal</label>
+                    <select id="companyFilterCanal" onchange="state.companyFilters.canal=this.value" class="filter-popover-field w-full px-3 py-2.5 text-base bg-white border-2 border-slate-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
+                      <option value="">Todos os canais</option>
+                      <option value="Varejo" ${state.companyFilters.canal === 'Varejo' ? 'selected' : ''}>Varejo</option>
+                      <option value="Brand Shop" ${state.companyFilters.canal === 'Brand Shop' ? 'selected' : ''}>Brand Shop</option>
+                      <option value="Agent Sales" ${state.companyFilters.canal === 'Agent Sales' ? 'selected' : ''}>Agent Sales</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold text-blue-600 mb-3" for="companyFilterStatus">Status</label>
+                    <select id="companyFilterStatus" onchange="state.companyFilters.status=this.value" class="filter-popover-field w-full px-3 py-2.5 text-base bg-white border-2 border-slate-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
+                      <option value="">Todos</option>
+                      <option value="Ativo" ${state.companyFilters.status === 'Ativo' ? 'selected' : ''}>Ativo</option>
+                      <option value="Inativo" ${state.companyFilters.status === 'Inativo' ? 'selected' : ''}>Inativo</option>
+                    </select>
+                  </div>
+                  <button type="button" onclick="this.closest('details').open=false; applyCompanyFilters()" class="ml-auto flex w-fit items-center justify-center px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">Aplicar</button>
+                </div>
+              </details>
+              ${hasActiveFilters ? `
+                <button type="button" onclick="clearCompanyFilters()" title="Limpar filtros" aria-label="Limpar filtros" class="ml-auto p-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Tabela ou Estado Especial -->
+          ${specialStateHtml ? specialStateHtml : `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4">Companhia</th>
+                      <th class="py-3.5 px-4">Rede</th>
+                      <th class="py-3.5 px-4">CNPJ</th>
+                      <th class="py-3.5 px-4">Nome Corporativo</th>
+                      <th class="py-3.5 px-4">Canal</th>
+                      <th class="py-3.5 px-4">Status</th>
+                      <th class="py-3.5 px-4">Criado em</th>
+                      <th class="py-3.5 px-4">Última alteração</th>
+                      <th class="py-3.5 px-4 text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-xs">
+                    ${paginated.length === 0 ? `
+                      <tr>
+                        <td colspan="9" class="py-10 text-center text-slate-500">
+                          Nenhuma companhia ou rede encontrada para os filtros aplicados.
+                        </td>
+                      </tr>
+                    ` : paginated.map(item => `
+                      <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4">
+                          <div class="font-semibold text-slate-900">${item.companhia.nome}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                          <div class="font-semibold text-slate-900">${item.rede.nome}</div>
+                        </td>
+                        <td class="py-3.5 px-4 font-mono text-[11px] text-slate-600 whitespace-nowrap">${item.rede.cnpj}</td>
+                        <td class="py-3.5 px-4 font-medium text-slate-700">${item.rede.nomeCorporativo}</td>
+                        <td class="py-3.5 px-4">
+                          <div class="flex flex-wrap gap-1">
+                            ${item.canais.map(c => renderCanalBadge(c, true)).join('')}
+                          </div>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">${renderStatusBadge(item.status)}</td>
+                        <td class="py-3.5 px-4 text-slate-500 whitespace-nowrap">${item.criadoEm}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                          <div class="text-slate-700 font-medium">${item.ultimaAlteracao}</div>
+                        </td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                          <div class="inline-flex items-center gap-1">
+                            <button onclick="openCompanyDrawer(${item.id}, 'dados', false)" class="p-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition" title="Visualizar">
+                              <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                            ${canEdit() ? `
+                              <button onclick="openCompanyDrawer(${item.id}, 'dados', true)" class="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition" title="Editar">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                              </button>
+                            ` : ''}
+                            <button onclick="openCompanyDrawer(${item.id}, 'historico', false)" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition" title="Histórico de Alterações">
+                              <i data-lucide="history" class="w-4 h-4"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Paginação -->
+              <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <div>Exibindo <strong>${paginated.length}</strong> de <strong>${filtered.length}</strong> registros</div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="changeCompanyPage(-1)" ${state.companyPage <= 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white disabled:opacity-40 hover:bg-slate-100 font-medium">Anterior</button>
+                  <span class="px-2 font-semibold text-slate-700">Página ${state.companyPage} de ${totalPages}</span>
+                  <button onclick="changeCompanyPage(1)" ${state.companyPage >= totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white disabled:opacity-40 hover:bg-slate-100 font-medium">Próxima</button>
+                </div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function updateCompanyFilter(key, val) {
+      state.companyFilters[key] = val;
+      state.companyPage = 1;
+      renderMain();
+    }
+
+    function applyCompanyFilters() {
+      state.companyPage = 1;
+      renderMain();
+    }
+
+    function clearCompanyFilters() {
+      state.companyFilters = { sigla: '', rede: '', cnpj: '', regiao: '', estado: '', canal: '', status: '' };
+      state.companyPage = 1;
+      renderMain();
+    }
+
+    function changeCompanyPage(delta) {
+      state.companyPage += delta;
+      renderMain();
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. WIZARD UNIFICADO: NOVO CADASTRO COMPANHIA + REDE + CANAIS (4 ETAPAS)
+    // -----------------------------------------------------------------------
+    let companyWizardState = {
+      step: 1,
+      data: {
+        companhiaNome: '',
+        companhiaRazao: '',
+        companhiaCorp: '',
+        companhiaCnpj: '',
+        redeNome: '',
+        redeRazao: '',
+        redeCorp: '',
+        redeCnpj: '',
+        redeCep: '',
+        redeEndereco: '',
+        redeNumero: '',
+        redeBairro: '',
+        redeCidade: '',
+        redeUf: '',
+        canais: ['Varejo']
+      }
+    };
+
+    function openCompanyWizard() {
+      if (!canEdit()) return;
+      companyWizardState = {
+        step: 1,
+        data: {
+          companhiaNome: '',
+          companhiaRazao: '',
+          companhiaCorp: '',
+          companhiaCnpj: '',
+          redeNome: '',
+          redeRazao: '',
+          redeCorp: '',
+          redeCnpj: '',
+          redeCep: '',
+          redeEndereco: '',
+          redeNumero: '',
+          redeBairro: '',
+          redeCidade: '',
+          redeUf: '',
+          canais: ['Varejo']
+        }
+      };
+      const modal = document.getElementById('companyWizardModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderCompanyWizard();
+    }
+
+    function closeCompanyWizard() {
+      const modal = document.getElementById('companyWizardModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderCompanyWizard() {
+      const steps = [
+        { num: 1, title: 'Dados da Companhia' },
+        { num: 2, title: 'Dados da Rede' },
+        { num: 3, title: 'Canal' },
+        { num: 4, title: 'Resumo' }
+      ];
+
+      document.getElementById('companyStepperHeader').innerHTML = steps.map(s => {
+        const active = s.num === companyWizardState.step;
+        const done = s.num < companyWizardState.step;
+        return `
+          <div class="flex items-center gap-2 p-2 rounded-xl border ${active ? 'border-brand-500 bg-brand-50/60' : done ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/50'}">
+            <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${active ? 'bg-brand-600 text-white' : done ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}">
+              ${done ? '✓' : s.num}
+            </div>
+            <span class="text-xs font-semibold truncate ${active ? 'text-brand-800' : done ? 'text-emerald-800' : 'text-slate-500'}">${s.title}</span>
+          </div>
+        `;
+      }).join('');
+
+      const d = companyWizardState.data;
+      const body = document.getElementById('companyWizardBody');
+
+      if (companyWizardState.step === 1) {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 text-xs text-blue-800 flex items-start gap-2.5">
+              <i data-lucide="info" class="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5"></i>
+              <span>Este processo unificado criará internamente o registro de <strong>Company</strong>, a <strong>Network</strong> vinculada e a associação dos <strong>Canais</strong> selecionados.</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nome da Companhia *</label>
+                <input type="text" value="${d.companhiaNome}" oninput="companyWizardState.data.companhiaNome=this.value" placeholder="Ex: Grupo Horizonte Telecom" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">CNPJ da Companhia *</label>
+                <input type="text" value="${d.companhiaCnpj}" oninput="this.value=formatCNPJ(this.value); companyWizardState.data.companhiaCnpj=this.value" placeholder="00.000.000/0001-00" class="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-300 rounded-xl focus:outline-none focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Razão Social *</label>
+                <input type="text" value="${d.companhiaRazao}" oninput="companyWizardState.data.companhiaRazao=this.value" placeholder="Ex: Horizonte Participações S.A." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nome Corporativo *</label>
+                <input type="text" value="${d.companhiaCorp}" oninput="companyWizardState.data.companhiaCorp=this.value" placeholder="Ex: HORIZONTE CORP" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-brand-500" />
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (companyWizardState.step === 2) {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Dados Cadastrais da Rede</h3>
+              <button type="button" onclick="copyCompanyToNetwork()" class="text-xs font-semibold text-brand-600 hover:text-brand-800 flex items-center gap-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Reaproveitar dados da Companhia</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nome da Rede *</label>
+                <input type="text" value="${d.redeNome}" oninput="companyWizardState.data.redeNome=this.value" placeholder="Ex: Lojas Horizonte Mobile" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">CNPJ da Rede *</label>
+                <input type="text" value="${d.redeCnpj}" oninput="this.value=formatCNPJ(this.value); companyWizardState.data.redeCnpj=this.value" placeholder="00.000.000/0002-81" class="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-300 rounded-xl focus:outline-none focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Razão Social da Rede *</label>
+                <input type="text" value="${d.redeRazao}" oninput="companyWizardState.data.redeRazao=this.value" placeholder="Ex: Horizonte Comércio Varejista Ltda" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nome Corporativo *</label>
+                <input type="text" value="${d.redeCorp}" oninput="companyWizardState.data.redeCorp=this.value" placeholder="Ex: REDE HORIZONTE" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-brand-500" />
+              </div>
+            </div>
+
+            <!-- Endereço com Busca Automática por CEP -->
+            <div class="pt-3 border-t border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-2">Endereço da Matriz da Rede</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">CEP (Busca Automática) *</label>
+                  <div class="flex gap-1.5">
+                    <input type="text" value="${d.redeCep}" oninput="handleWizardCepInput(this.value)" placeholder="01310-100" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-xl focus:outline-none focus:border-brand-500" />
+                    <button type="button" onclick="autoFillWizardCep()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold" title="Buscar CEP">
+                      <i data-lucide="search" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Logradouro</label>
+                  <input type="text" value="${d.redeEndereco}" oninput="companyWizardState.data.redeEndereco=this.value" placeholder="Preenchido automaticamente pelo CEP..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Número *</label>
+                  <input type="text" value="${d.redeNumero}" oninput="companyWizardState.data.redeNumero=this.value" placeholder="Ex: 1000" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Cidade</label>
+                  <input type="text" value="${d.redeCidade}" oninput="companyWizardState.data.redeCidade=this.value" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">UF</label>
+                  <input type="text" value="${d.redeUf}" oninput="companyWizardState.data.redeUf=this.value" maxlength="2" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl uppercase" />
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (companyWizardState.step === 3) {
+        const channelOptions = [
+          { id: 'Varejo', desc: 'Lojas de departamento, eletromóveis e redes varejistas multicanal.', icon: 'shopping-bag' },
+          { id: 'Brand Shop', desc: 'Lojas exclusivas e quiosques próprios com identidade da operadora.', icon: 'award' },
+          { id: 'Agent Sales', desc: 'Agentes autorizados, força de vendas externa e parceiros regionais.', icon: 'briefcase' }
+        ];
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">Seleção de Canais Habilitados</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Selecione um ou mais canais comerciais em que esta rede poderá atuar.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              ${channelOptions.map(ch => {
+                const selected = d.canais.includes(ch.id);
+                return `
+                  <div onclick="toggleWizardChannel('${ch.id}')" class="cursor-pointer p-4 rounded-2xl border-2 transition ${selected ? 'border-brand-600 bg-brand-50/50 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'}">
+                    <div class="flex items-center justify-between mb-3">
+                      <div class="w-9 h-9 rounded-xl ${selected ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600'} flex items-center justify-center">
+                        <i data-lucide="${ch.icon}" class="w-4 h-4"></i>
+                      </div>
+                      <div class="w-5 h-5 rounded-md border flex items-center justify-center ${selected ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-300'}">
+                        ${selected ? '✓' : ''}
+                      </div>
+                    </div>
+                    <h4 class="text-sm font-bold text-slate-900">${ch.id}</h4>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">${ch.desc}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (companyWizardState.step === 4) {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center gap-3">
+              <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 flex-shrink-0"></i>
+              <div class="text-xs text-emerald-900">
+                <strong>Pronto para concluir!</strong> Confira abaixo o resumo consolidado da Companhia, Rede e Canais antes de efetivar o cadastro.
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-brand-600">01. Dados da Companhia</div>
+                <p><span class="text-slate-500">Nome:</span> <strong class="text-slate-900">${d.companhiaNome || '—'}</strong></p>
+                <p><span class="text-slate-500">Razão Social:</span> <strong class="text-slate-900">${d.companhiaRazao || '—'}</strong></p>
+                <p><span class="text-slate-500">Nome Corporativo:</span> <strong class="text-slate-900">${d.companhiaCorp || '—'}</strong></p>
+                <p><span class="text-slate-500">CNPJ:</span> <strong class="font-mono text-slate-900">${d.companhiaCnpj || '—'}</strong></p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-brand-600">02. Dados da Rede</div>
+                <p><span class="text-slate-500">Nome:</span> <strong class="text-slate-900">${d.redeNome || '—'}</strong></p>
+                <p><span class="text-slate-500">CNPJ:</span> <strong class="font-mono text-slate-900">${d.redeCnpj || '—'}</strong></p>
+                <p><span class="text-slate-500">Nome Corporativo:</span> <strong class="text-slate-900">${d.redeCorp || '—'}</strong></p>
+                <p><span class="text-slate-500">Endereço:</span> <strong class="text-slate-900">${d.redeEndereco}, ${d.redeNumero || 'S/N'} - ${d.redeCidade}/${d.redeUf} (${d.redeCep})</strong></p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-brand-600 mb-2">03. Canais Associados</div>
+              <div class="flex flex-wrap gap-2">
+                ${d.canais.map(c => renderCanalBadge(c)).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('cwPrevBtn').style.visibility = companyWizardState.step === 1 ? 'hidden' : 'visible';
+      const nextBtn = document.getElementById('cwNextBtn');
+      if (companyWizardState.step === 4) {
+        nextBtn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Confirmar Cadastro</span>`;
+        nextBtn.className = 'px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2';
+      } else {
+        nextBtn.innerHTML = `<span>Próxima Etapa</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+        nextBtn.className = 'px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2';
+      }
+      lucide.createIcons();
+    }
+
+    function copyCompanyToNetwork() {
+      const d = companyWizardState.data;
+      d.redeNome = d.companhiaNome;
+      d.redeRazao = d.companhiaRazao;
+      d.redeCorp = d.companhiaCorp;
+      d.redeCnpj = d.companhiaCnpj;
+      renderCompanyWizard();
+      showToast('Dados Reaproveitados', 'Informações da Companhia preenchidas na Rede.', 'info');
+    }
+
+    function handleWizardCepInput(val) {
+      const formatted = formatCEP(val);
+      companyWizardState.data.redeCep = formatted;
+      if (formatted.length === 9) {
+        autoFillWizardCep();
+      }
+    }
+
+    function autoFillWizardCep() {
+      const d = companyWizardState.data;
+      if (!d.redeCep) d.redeCep = '01310-100';
+      const info = lookupCepData(d.redeCep);
+      d.redeEndereco = info.endereco;
+      d.redeBairro = info.bairro;
+      d.redeCidade = info.cidade;
+      d.redeUf = info.uf;
+      renderCompanyWizard();
+      showToast('Endereço Localizado', `${info.endereco} — ${info.cidade}/${info.uf}`, 'info');
+    }
+
+    function toggleWizardChannel(ch) {
+      const list = companyWizardState.data.canais;
+      const idx = list.indexOf(ch);
+      if (idx >= 0) {
+        if (list.length === 1) {
+          showToast('Atenção', 'Selecione pelo menos um canal para a rede.', 'warning');
+          return;
+        }
+        list.splice(idx, 1);
+      } else {
+        list.push(ch);
+      }
+      renderCompanyWizard();
+    }
+
+    function prevCompanyStep() {
+      if (companyWizardState.step > 1) {
+        companyWizardState.step--;
+        renderCompanyWizard();
+      }
+    }
+
+    function nextCompanyStep() {
+      const d = companyWizardState.data;
+      if (companyWizardState.step === 1) {
+        if (!d.companhiaNome.trim() || !d.companhiaCnpj.trim()) {
+          showToast('Campos Obrigatórios', 'Informe ao menos o Nome e o CNPJ da Companhia.', 'warning');
+          return;
+        }
+        companyWizardState.step = 2;
+        renderCompanyWizard();
+      } else if (companyWizardState.step === 2) {
+        if (!d.redeNome.trim() || !d.redeCnpj.trim()) {
+          showToast('Campos Obrigatórios', 'Informe ao menos o Nome e o CNPJ da Rede.', 'warning');
+          return;
+        }
+        if (!d.redeEndereco) autoFillWizardCep();
+        companyWizardState.step = 3;
+        renderCompanyWizard();
+      } else if (companyWizardState.step === 3) {
+        if (d.canais.length === 0) {
+          showToast('Selecione um Canal', 'Escolha ao menos um canal comercial.', 'warning');
+          return;
+        }
+        companyWizardState.step = 4;
+        renderCompanyWizard();
+      } else if (companyWizardState.step === 4) {
+        // Efetivar criação unificada
+        const ts = getCurrentTimestamp();
+        const newId = Math.max(...state.companiesNetworks.map(c => c.id)) + 1;
+        const newRecord = {
+          id: newId,
+          companhia: {
+            nome: d.companhiaNome,
+            razaoSocial: d.companhiaRazao || d.companhiaNome,
+            nomeCorporativo: d.companhiaCorp || d.companhiaNome.toUpperCase(),
+            cnpj: d.companhiaCnpj,
+            slug: d.companhiaNome.toLowerCase().replace(/\s+/g, '-'),
+            observacoes: ''
+          },
+          rede: {
+            nome: d.redeNome,
+            razaoSocial: d.redeRazao || d.redeNome,
+            nomeCorporativo: d.redeCorp || d.redeNome.toUpperCase(),
+            cnpj: d.redeCnpj,
+            cep: d.redeCep || '01310-100',
+            endereco: d.redeEndereco || 'Av. Paulista',
+            numero: d.redeNumero || '100',
+            bairro: d.redeBairro || 'Centro',
+            cidade: d.redeCidade || 'São Paulo',
+            uf: d.redeUf || 'SP'
+          },
+          canais: [...d.canais],
+          status: 'Ativo',
+          criadoEm: ts.full,
+          ultimaAlteracao: ts.full,
+          usuarioUltimaAlteracao: getCurrentUserEmail()
+        };
+
+        state.companiesNetworks.unshift(newRecord);
+        registerAudit('Companhia', newId, newRecord.companhia.nome, 'Criação Unificada (Company + Network)', '—', `Rede: ${newRecord.rede.nome} (${newRecord.canais.join(', ')})`, 'Tela');
+        closeCompanyWizard();
+        renderMain();
+        showToast('Cadastro Concluído', `Companhia "${newRecord.companhia.nome}" e Rede "${newRecord.rede.nome}" criadas com sucesso!`, 'success');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. DRAWER DE VISUALIZAÇÃO / EDIÇÃO DE COMPANHIA E REDE + AUDITORIA
+    // -----------------------------------------------------------------------
+    let companyDrawerState = {
+      id: null,
+      tab: 'dados',
+      editMode: false
+    };
+
+    function openCompanyDrawer(id, tab = 'dados', editMode = false) {
+      companyDrawerState = {
+        id,
+        tab,
+        editMode: editMode && canEdit()
+      };
+      const drawer = document.getElementById('companyDrawer');
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+      renderCompanyDrawer();
+    }
+
+    function closeCompanyDrawer() {
+      const drawer = document.getElementById('companyDrawer');
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
+    }
+
+    function switchCompanyDrawerTab(tab) {
+      companyDrawerState.tab = tab;
+      renderCompanyDrawer();
+    }
+
+    function renderCompanyDrawer() {
+      const item = state.companiesNetworks.find(c => c.id === companyDrawerState.id);
+      if (!item) return;
+
+      document.getElementById('cdDrawerTitle').textContent = `${item.companhia.nome} — ${item.rede.nome}`;
+      document.getElementById('cdDrawerSubtitle').textContent = `ID #${item.id} • Criado em ${item.criadoEm}`;
+      document.getElementById('cdDrawerBadge').textContent = item.status;
+      document.getElementById('cdDrawerBadge').className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${item.status === 'Ativo' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`;
+
+      const itemLogs = state.auditLogs.filter(l => (l.entidadeTipo === 'Companhia' || l.entidadeTipo === 'Rede') && l.entidadeId === item.id);
+      document.getElementById('cdHistoryCount').textContent = itemLogs.length;
+
+      // Estilo das abas
+      document.getElementById('cdTabDados').className = companyDrawerState.tab === 'dados'
+        ? 'py-3 text-sm font-semibold border-b-2 border-brand-600 text-brand-600 transition'
+        : 'py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+      document.getElementById('cdTabHistorico').className = companyDrawerState.tab === 'historico'
+        ? 'py-3 text-sm font-semibold border-b-2 border-brand-600 text-brand-600 transition flex items-center gap-1.5'
+        : 'py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5';
+
+      const body = document.getElementById('companyDrawerBody');
+      const footer = document.getElementById('companyDrawerFooter');
+
+      if (companyDrawerState.tab === 'dados') {
+        const disabled = !companyDrawerState.editMode ? 'disabled' : '';
+        const inputStyle = companyDrawerState.editMode
+          ? 'bg-white border-slate-300 focus:border-brand-500'
+          : 'bg-slate-50 border-slate-200 text-slate-700';
+
+        body.innerHTML = `
+          <form id="editCompanyForm" class="space-y-6 text-xs">
+            <!-- Bloco Companhia -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                <h3 class="text-sm font-bold text-slate-900">Dados da Companhia</h3>
+                <span class="text-[11px] text-slate-400">Entidade: Company</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Nome da Companhia</label>
+                  <input id="edCompNome" type="text" value="${item.companhia.nome}" ${disabled} class="w-full px-3 py-2 text-sm border rounded-xl ${inputStyle}" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Nome Corporativo</label>
+                  <input id="edCompCorp" type="text" value="${item.companhia.nomeCorporativo}" ${disabled} class="w-full px-3 py-2 text-sm border rounded-xl ${inputStyle}" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block font-semibold text-slate-600 mb-1">Razão Social</label>
+                  <input id="edCompRazao" type="text" value="${item.companhia.razaoSocial}" ${disabled} class="w-full px-3 py-2 text-sm border rounded-xl ${inputStyle}" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Bloco Rede & Endereço -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                <h3 class="text-sm font-bold text-slate-900">Dados da Rede & Endereço</h3>
+                <span class="text-[11px] text-slate-400">Entidade: Network</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Nome da Rede</label>
+                  <input id="edRedeNome" type="text" value="${item.rede.nome}" ${disabled} class="w-full px-3 py-2 text-sm border rounded-xl ${inputStyle}" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Status</label>
+                  <select id="edRedeStatus" ${disabled} class="w-full px-3 py-2 text-sm border rounded-xl ${inputStyle}">
+                    <option value="Ativo" ${item.status === 'Ativo' ? 'selected' : ''}>Ativo</option>
+                    <option value="Inativo" ${item.status === 'Inativo' ? 'selected' : ''}>Inativo</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">CEP</label>
+                  <input id="edRedeCep" type="text" value="${item.rede.cep}" ${disabled} class="w-full px-3 py-2 text-sm font-mono border rounded-xl ${inputStyle}" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Número</label>
+                  <input id="edRedeNumero" type="text" value="${item.rede.numero}" ${disabled} class="w-full px-3 py-2 text-sm border rounded-xl ${inputStyle}" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block font-semibold text-slate-600 mb-1">Logradouro</label>
+                  <input id="edRedeEnd" type="text" value="${item.rede.endereco}" ${disabled} class="w-full px-3 py-2 text-sm border rounded-xl ${inputStyle}" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Canais -->
+            <div class="space-y-2">
+              <label class="block text-sm font-bold text-slate-900 border-b border-slate-200 pb-2">Canais Habilitados</label>
+              <div class="flex flex-wrap gap-3 pt-1">
+                ${['Varejo', 'Brand Shop', 'Agent Sales'].map(ch => `
+                  <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border ${item.canais.includes(ch) ? 'border-brand-500 bg-brand-50/60' : 'border-slate-200'} cursor-pointer">
+                    <input type="checkbox" name="edCanais" value="${ch}" ${item.canais.includes(ch) ? 'checked' : ''} ${disabled} class="rounded text-brand-600" />
+                    <span class="font-semibold text-slate-800">${ch}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          </form>
+        `;
+
+        if (companyDrawerState.editMode) {
+          footer.innerHTML = `
+            <button onclick="companyDrawerState.editMode=false; renderCompanyDrawer()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">Cancelar</button>
+            <button onclick="saveCompanyEdits()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm">Salvar Alterações</button>
+          `;
+        } else {
+          footer.innerHTML = `
+            <button onclick="closeCompanyDrawer()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">Fechar</button>
+            ${canEdit() ? `<button onclick="companyDrawerState.editMode=true; renderCompanyDrawer()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5"><i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Editar Cadastro</span></button>` : ''}
+          `;
+        }
+      } else {
+        // Aba Histórico de Alterações
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <p class="text-xs text-slate-500">Trilha de auditoria completa com rastreabilidade de origem.</p>
+            </div>
+            ${itemLogs.length === 0 ? `
+              <div class="p-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl">
+                Nenhuma alteração registrada para este item ainda.
+              </div>
+            ` : `
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
+                    <tr>
+                      <th class="py-2.5 px-3">Data/Hora</th>
+                      <th class="py-2.5 px-3">Campo</th>
+                      <th class="py-2.5 px-3">Anterior → Novo</th>
+                      <th class="py-2.5 px-3">Usuário</th>
+                      <th class="py-2.5 px-3">Origem</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${itemLogs.map(log => `
+                      <tr>
+                        <td class="py-2.5 px-3 whitespace-nowrap text-slate-600">${log.data} <span class="text-slate-400">${log.hora}</span></td>
+                        <td class="py-2.5 px-3 font-semibold text-slate-800">${log.campo}</td>
+                        <td class="py-2.5 px-3">
+                          <span class="line-through text-rose-500">${log.valorAnterior}</span>
+                          <span class="mx-1 text-slate-400">→</span>
+                          <span class="font-semibold text-emerald-700">${log.valorNovo}</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-slate-500 truncate max-w-[130px]">${log.usuario}</td>
+                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${log.origem}</span></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        `;
+        footer.innerHTML = `<button onclick="closeCompanyDrawer()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">Fechar</button>`;
+      }
+      lucide.createIcons();
+    }
+
+    function saveCompanyEdits() {
+      const item = state.companiesNetworks.find(c => c.id === companyDrawerState.id);
+      if (!item) return;
+
+      const newCompNome = document.getElementById('edCompNome').value.trim();
+      const newCompCorp = document.getElementById('edCompCorp').value.trim();
+      const newCompRazao = document.getElementById('edCompRazao').value.trim();
+      const newRedeNome = document.getElementById('edRedeNome').value.trim();
+      const newStatus = document.getElementById('edRedeStatus').value;
+      const newCep = document.getElementById('edRedeCep').value.trim();
+      const newNum = document.getElementById('edRedeNumero').value.trim();
+      const newEnd = document.getElementById('edRedeEnd').value.trim();
+      const checkedCanais = Array.from(document.querySelectorAll('input[name="edCanais"]:checked')).map(el => el.value);
+
+      if (checkedCanais.length === 0) {
+        showToast('Validação', 'Mantenha pelo menos um canal selecionado.', 'warning');
+        return;
+      }
+
+      if (item.companhia.nome !== newCompNome) {
+        registerAudit('Companhia', item.id, newCompNome, 'Nome Companhia', item.companhia.nome, newCompNome, 'Tela');
+        item.companhia.nome = newCompNome;
+      }
+      if (item.rede.nome !== newRedeNome) {
+        registerAudit('Rede', item.id, newRedeNome, 'Nome Rede', item.rede.nome, newRedeNome, 'Tela');
+        item.rede.nome = newRedeNome;
+      }
+      if (item.status !== newStatus) {
+        registerAudit('Rede', item.id, item.rede.nome, 'Status', item.status, newStatus, 'Tela');
+        item.status = newStatus;
+      }
+      if (item.canais.join(', ') !== checkedCanais.join(', ')) {
+        registerAudit('Rede', item.id, item.rede.nome, 'Canal', item.canais.join(', '), checkedCanais.join(', '), 'Tela');
+        item.canais = checkedCanais;
+      }
+      if (item.rede.endereco !== newEnd || item.rede.numero !== newNum) {
+        registerAudit('Rede', item.id, item.rede.nome, 'Endereço', `${item.rede.endereco}, ${item.rede.numero}`, `${newEnd}, ${newNum}`, 'Tela');
+        item.rede.endereco = newEnd;
+        item.rede.numero = newNum;
+        item.rede.cep = newCep;
+      }
+
+      item.companhia.nomeCorporativo = newCompCorp;
+      item.companhia.razaoSocial = newCompRazao;
+      const ts = getCurrentTimestamp();
+      item.ultimaAlteracao = ts.full;
+      item.usuarioUltimaAlteracao = getCurrentUserEmail();
+
+      companyDrawerState.editMode = false;
+      renderCompanyDrawer();
+      renderMain();
+      showToast('Alterações Salvas', 'Os dados cadastrais e o histórico de auditoria foram atualizados.', 'success');
+    }
+
+    // =======================================================================
+    // TELA 02: GESTÃO DE PDVs (LOJAS)
+    // =======================================================================
+    function getFilteredPdvs() {
+      return state.pdvs.filter(p => {
+        const f = state.pdvFilters;
+        const g = state.globalSearch;
+        if (g) {
+          const hay = `${p.nome} ${p.cnpj} ${p.redeNome} ${p.cidade} ${p.claro.codigoClaro} ${p.tim.custCode}`.toLowerCase();
+          if (!hay.includes(g)) return false;
+        }
+        if (f.nome && !p.nome.toLowerCase().includes(f.nome.toLowerCase())) return false;
+        if (f.cnpj && !p.cnpj.includes(f.cnpj)) return false;
+        if (f.rede && p.redeNome !== f.rede) return false;
+        if (f.operadora && !p.operadoras.includes(f.operadora)) return false;
+        if (f.canal && p.canal !== f.canal) return false;
+        if (f.regional) {
+          const regText = `${p.claro.regionalClaro} ${p.tim.regionalTIM}`.toLowerCase();
+          if (!regText.includes(f.regional.toLowerCase())) return false;
+        }
+        if (f.status && p.status !== f.status) return false;
+        return true;
+      });
+    }
+
+    function renderPdvsView() {
+      const filtered = getFilteredPdvs();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / state.pdvPageSize));
+      if (state.pdvPage > totalPages) state.pdvPage = totalPages;
+      const start = (state.pdvPage - 1) * state.pdvPageSize;
+      const paginated = filtered.slice(start, start + state.pdvPageSize);
+
+      const specialStateHtml = renderSpecialUiState('PDVs (Lojas)');
+      const uniqueRedes = [...new Set(state.companiesNetworks.map(c => c.rede.nome))];
+
+      return `
+        <div class="space-y-5 fade-in">
+          <!-- Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+                <span>Estrutura Comercial</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                <span class="font-medium text-brand-600">PDVs (Lojas)</span>
+              </div>
+              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Gestão de PDVs (Pontos de Venda)</h1>
+              <p class="text-sm text-slate-500 mt-0.5">Cadastro individual, configurações por operadora (Claro/TIM) e operações em massa.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <!-- Botão Importar -->
+              ${canEdit() ? `
+                <button onclick="openImportWizard()" class="px-4 py-2.5 rounded-xl bg-white border border-brand-300 text-brand-700 hover:bg-brand-50 text-sm font-semibold shadow-2xs transition flex items-center gap-2">
+                  <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                  <span>Importar / Atualizar em Massa</span>
+                </button>
+              ` : ''}
+
+              <!-- Dropdown Exportar -->
+              <div class="relative group">
+                <button class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold shadow-2xs transition flex items-center gap-2">
+                  <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>
+                  <span>Exportar</span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+                </button>
+                <div class="hidden group-hover:block absolute right-0 mt-1 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-20">
+                  <div class="px-3 py-1 text-[10px] font-semibold uppercase text-slate-400">Inclui Cadastrais, Claro, TIM e Controle (${filtered.length})</div>
+                  <button onclick="triggerExport('PDVs', 'XLSX', ${filtered.length})" class="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 flex items-center gap-2">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Exportar Completo (.XLSX)</span>
+                  </button>
+                  <button onclick="triggerExport('PDVs', 'CSV', ${filtered.length})" class="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 flex items-center gap-2">
+                    <i data-lucide="file-text" class="w-4 h-4 text-slate-500"></i>
+                    <span>Exportar Completo (.CSV)</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Botão Novo PDV -->
+              ${canEdit() ? `
+                <button onclick="openPdvModal(null, true)" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/20 transition flex items-center gap-2">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Novo PDV</span>
+                </button>
+              ` : `
+                <button disabled class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-400 text-sm font-semibold cursor-not-allowed flex items-center gap-2">
+                  <i data-lucide="lock" class="w-4 h-4"></i>
+                  <span>Novo PDV</span>
+                </button>
+              `}
+            </div>
+          </div>
+
+          <!-- Filtros PDVs -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-3">
+              <div class="lg:col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Nome do PDV</label>
+                <input type="text" value="${state.pdvFilters.nome}" oninput="updatePdvFilter('nome', this.value)" placeholder="Buscar loja..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">CNPJ</label>
+                <input type="text" value="${state.pdvFilters.cnpj}" oninput="updatePdvFilter('cnpj', this.value)" placeholder="00.000.000..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Rede</label>
+                <select onchange="updatePdvFilter('rede', this.value)" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                  <option value="">Todas</option>
+                  ${uniqueRedes.map(r => `<option value="${r}" ${state.pdvFilters.rede === r ? 'selected' : ''}>${r}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Operadora</label>
+                <select onchange="updatePdvFilter('operadora', this.value)" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                  <option value="">Todas</option>
+                  <option value="Claro" ${state.pdvFilters.operadora === 'Claro' ? 'selected' : ''}>Claro</option>
+                  <option value="TIM" ${state.pdvFilters.operadora === 'TIM' ? 'selected' : ''}>TIM</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Canal</label>
+                <select onchange="updatePdvFilter('canal', this.value)" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                  <option value="">Todos</option>
+                  <option value="Varejo" ${state.pdvFilters.canal === 'Varejo' ? 'selected' : ''}>Varejo</option>
+                  <option value="Brand Shop" ${state.pdvFilters.canal === 'Brand Shop' ? 'selected' : ''}>Brand Shop</option>
+                  <option value="Agent Sales" ${state.pdvFilters.canal === 'Agent Sales' ? 'selected' : ''}>Agent Sales</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Regional / UF</label>
+                <input type="text" value="${state.pdvFilters.regional}" oninput="updatePdvFilter('regional', this.value)" placeholder="Ex: SP, Sul..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500" />
+              </div>
+              <div class="flex items-end gap-1.5">
+                <div class="flex-1">
+                  <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Status</label>
+                  <select onchange="updatePdvFilter('status', this.value)" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                    <option value="">Todos</option>
+                    <option value="Ativo" ${state.pdvFilters.status === 'Ativo' ? 'selected' : ''}>Ativo</option>
+                    <option value="Inativo" ${state.pdvFilters.status === 'Inativo' ? 'selected' : ''}>Inativo</option>
+                  </select>
+                </div>
+                <button onclick="clearPdvFilters()" class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100" title="Limpar Filtros">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabela PDVs -->
+          ${specialStateHtml ? specialStateHtml : `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4">Nome do PDV</th>
+                      <th class="py-3.5 px-4">CNPJ</th>
+                      <th class="py-3.5 px-4">Rede</th>
+                      <th class="py-3.5 px-4">Canal</th>
+                      <th class="py-3.5 px-4">Operadora</th>
+                      <th class="py-3.5 px-4">Regional</th>
+                      <th class="py-3.5 px-4">Status</th>
+                      <th class="py-3.5 px-4">Última Alteração</th>
+                      <th class="py-3.5 px-4 text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-xs">
+                    ${paginated.length === 0 ? `
+                      <tr>
+                        <td colspan="9" class="py-10 text-center text-slate-500">Nenhum PDV encontrado com os filtros selecionados.</td>
+                      </tr>
+                    ` : paginated.map(p => {
+                      const regionals = [];
+                      if (p.operadoras.includes('Claro') && p.claro.regionalClaro) regionals.push(`Claro: ${p.claro.regionalClaro}`);
+                      if (p.operadoras.includes('TIM') && p.tim.regionalTIM) regionals.push(`TIM: ${p.tim.regionalTIM}`);
+                      return `
+                        <tr class="hover:bg-slate-50/80 transition">
+                          <td class="py-3.5 px-4">
+                            <div class="font-semibold text-slate-900">${p.nome}</div>
+                            <div class="text-[11px] text-slate-400">${p.cidade}/${p.uf} • ${p.claro.lojaHabitada === 'Sim' ? '<span class="text-emerald-600 font-medium">Loja Habitada</span>' : 'Sem promotor'}</div>
+                          </td>
+                          <td class="py-3.5 px-4 font-mono text-[11px] text-slate-600 whitespace-nowrap">${p.cnpj}</td>
+                          <td class="py-3.5 px-4 font-medium text-slate-700">${p.redeNome}</td>
+                          <td class="py-3.5 px-4 whitespace-nowrap">${renderCanalBadge(p.canal, true)}</td>
+                          <td class="py-3.5 px-4">
+                            <div class="flex flex-wrap gap-1">
+                              ${p.operadoras.map(op => renderOperadoraBadge(op, true)).join('')}
+                            </div>
+                          </td>
+                          <td class="py-3.5 px-4 text-slate-600">
+                            ${regionals.length ? regionals.map(r => `<div class="text-[11px]">${r}</div>`).join('') : '—'}
+                          </td>
+                          <td class="py-3.5 px-4 whitespace-nowrap">${renderStatusBadge(p.status)}</td>
+                          <td class="py-3.5 px-4 whitespace-nowrap">
+                            <div class="text-slate-700 font-medium">${p.ultimaAlteracao}</div>
+                            <div class="text-[10px] text-slate-400 truncate max-w-[130px]">${p.usuarioUltimaAlteracao}</div>
+                          </td>
+                          <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1">
+                              <button onclick="openPdvModal(${p.id}, false, 'formulario')" class="p-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition" title="Visualizar">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                              </button>
+                              ${canEdit() ? `
+                                <button onclick="openPdvModal(${p.id}, true, 'formulario')" class="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition" title="Editar">
+                                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                              ` : ''}
+                              <button onclick="openPdvModal(${p.id}, false, 'historico')" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition" title="Histórico">
+                                <i data-lucide="history" class="w-4 h-4"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Paginação -->
+              <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <div>Exibindo <strong>${paginated.length}</strong> de <strong>${filtered.length}</strong> PDVs</div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="changePdvPage(-1)" ${state.pdvPage <= 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white disabled:opacity-40 hover:bg-slate-100 font-medium">Anterior</button>
+                  <span class="px-2 font-semibold text-slate-700">Página ${state.pdvPage} de ${totalPages}</span>
+                  <button onclick="changePdvPage(1)" ${state.pdvPage >= totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white disabled:opacity-40 hover:bg-slate-100 font-medium">Próxima</button>
+                </div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function updatePdvFilter(key, val) {
+      state.pdvFilters[key] = val;
+      state.pdvPage = 1;
+      renderMain();
+    }
+
+    function clearPdvFilters() {
+      state.pdvFilters = { nome: '', cnpj: '', rede: '', operadora: '', canal: '', regional: '', status: '' };
+      state.pdvPage = 1;
+      renderMain();
+    }
+
+    function changePdvPage(delta) {
+      state.pdvPage += delta;
+      renderMain();
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. MODAL CADASTRO / EDIÇÃO MANUAL DE PDV + HISTÓRICO
+    // -----------------------------------------------------------------------
+    let pdvModalState = {
+      id: null, // null = criação
+      editMode: true,
+      tab: 'formulario',
+      form: {}
+    };
+
+    function openPdvModal(id = null, editMode = true, tab = 'formulario') {
+      if (id === null) {
+        if (!canEdit()) return;
+        const firstNet = state.companiesNetworks[0];
+        pdvModalState = {
+          id: null,
+          editMode: true,
+          tab: 'formulario',
+          form: {
+            redeId: firstNet ? firstNet.id : 101,
+            nome: '',
+            razaoSocial: '',
+            cnpj: '',
+            cep: '',
+            endereco: '',
+            numero: '',
+            cidade: '',
+            uf: '',
+            status: 'Ativo',
+            canal: 'Varejo',
+            operadoras: ['Claro'],
+            codigoClaro: '',
+            regionalClaro: 'SP Capital',
+            agencia: '',
+            lojaHabitada: 'Sim',
+            custCode: '',
+            regionalTIM: 'SP'
+          }
+        };
+      } else {
+        const existing = state.pdvs.find(p => p.id === id);
+        if (!existing) return;
+        pdvModalState = {
+          id,
+          editMode: editMode && canEdit(),
+          tab,
+          form: {
+            redeId: existing.redeId,
+            nome: existing.nome,
+            razaoSocial: existing.razaoSocial,
+            cnpj: existing.cnpj,
+            cep: existing.cep,
+            endereco: existing.endereco,
+            numero: existing.numero,
+            cidade: existing.cidade,
+            uf: existing.uf,
+            status: existing.status,
+            canal: existing.canal,
+            operadoras: [...existing.operadoras],
+            codigoClaro: existing.claro.codigoClaro,
+            regionalClaro: existing.claro.regionalClaro || 'SP Capital',
+            agencia: existing.claro.agencia,
+            lojaHabitada: existing.claro.lojaHabitada || 'Não',
+            custCode: existing.tim.custCode,
+            regionalTIM: existing.tim.regionalTIM || 'SP'
+          }
+        };
+      }
+
+      const modal = document.getElementById('pdvModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderPdvModal();
+    }
+
+    function closePdvModal() {
+      const modal = document.getElementById('pdvModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchPdvModalTab(tab) {
+      pdvModalState.tab = tab;
+      renderPdvModal();
+    }
+
+    function renderPdvModal() {
+      const isNew = pdvModalState.id === null;
+      const f = pdvModalState.form;
+      const disabled = !pdvModalState.editMode ? 'disabled' : '';
+      const inputStyle = pdvModalState.editMode ? 'bg-white border-slate-300 focus:border-brand-500' : 'bg-slate-50 border-slate-200 text-slate-700';
+
+      document.getElementById('pdvModalTitle').textContent = isNew
+        ? 'Novo Cadastro Manual de PDV'
+        : `${pdvModalState.editMode ? 'Editar' : 'Detalhes do'} PDV #${pdvModalState.id}`;
+
+      const tabsEl = document.getElementById('pdvModalTabs');
+      if (isNew) {
+        tabsEl.classList.add('hidden');
+      } else {
+        tabsEl.classList.remove('hidden');
+        const logs = state.auditLogs.filter(l => l.entidadeTipo === 'PDV' && l.entidadeId === pdvModalState.id);
+        document.getElementById('pdvHistCount').textContent = logs.length;
+        document.getElementById('pdvTabForm').className = pdvModalState.tab === 'formulario'
+          ? 'py-3 text-sm font-semibold border-b-2 border-brand-600 text-brand-600'
+          : 'py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+        document.getElementById('pdvTabHist').className = pdvModalState.tab === 'historico'
+          ? 'py-3 text-sm font-semibold border-b-2 border-brand-600 text-brand-600 flex items-center gap-1.5'
+          : 'py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5';
+      }
+
+      const body = document.getElementById('pdvModalBody');
+      const footer = document.getElementById('pdvModalFooter');
+
+      if (pdvModalState.tab === 'formulario') {
+        const hasClaro = f.operadoras.includes('Claro');
+        const hasTim = f.operadoras.includes('TIM');
+        const ufs = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+
+        body.innerHTML = `
+          <div class="space-y-6 text-xs">
+            <!-- 1. Dados Gerais -->
+            <div class="space-y-3">
+              <h3 class="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-bold">1</span>
+                <span>Dados Gerais do PDV</span>
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Rede Vinculada *</label>
+                  <select onchange="pdvModalState.form.redeId=Number(this.value)" ${disabled} class="w-full px-3 py-2 text-sm border rounded-xl ${inputStyle}">
+                    ${state.companiesNetworks.map(c => `<option value="${c.id}" ${Number(f.redeId) === c.id ? 'selected' : ''}>${c.rede.nome} (${c.companhia.nome})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Status *</label>
+                  <select onchange="pdvModalState.form.status=this.value" ${disabled} class="w-full px-3 py-2 text-sm border rounded-xl ${inputStyle}">
+                    <option value="Ativo" ${f.status === 'Ativo' ? 'selected' : ''}>Ativo</option>
+                    <option value="Inativo" ${f.status === 'Inativo' ? 'selected' : ''}>Inativo</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Nome Fantasia / Identificação PDV *</label>
+                  <input type="text" value="${f.nome}" oninput="pdvModalState.form.nome=this.value" ${disabled} placeholder="Ex: CB Shopping Eldorado - Lj 08" class="w-full px-3 py-2 text-sm border rounded-xl ${inputStyle}" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">CNPJ do PDV *</label>
+                  <input type="text" value="${f.cnpj}" oninput="this.value=formatCNPJ(this.value); pdvModalState.form.cnpj=this.value" ${disabled} placeholder="00.000.000/0001-00" class="w-full px-3 py-2 text-sm font-mono border rounded-xl ${inputStyle}" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block font-semibold text-slate-700 mb-1">Razão Social</label>
+                  <input type="text" value="${f.razaoSocial}" oninput="pdvModalState.form.razaoSocial=this.value" ${disabled} placeholder="Razão social da filial..." class="w-full px-3 py-2 text-sm border rounded-xl ${inputStyle}" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">CEP (Auto-preenchimento) *</label>
+                  <div class="flex gap-1.5">
+                    <input type="text" value="${f.cep}" oninput="handlePdvCepInput(this.value)" ${disabled} placeholder="01310-100" class="w-full px-3 py-2 text-sm font-mono border rounded-xl ${inputStyle}" />
+                    ${pdvModalState.editMode ? `<button type="button" onclick="autoFillPdvCep()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700"><i data-lucide="search" class="w-4 h-4"></i></button>` : ''}
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Número *</label>
+                  <input type="text" value="${f.numero}" oninput="pdvModalState.form.numero=this.value" ${disabled} placeholder="Ex: 500" class="w-full px-3 py-2 text-sm border rounded-xl ${inputStyle}" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block font-semibold text-slate-700 mb-1">Endereço (Logradouro / Cidade / UF)</label>
+                  <input type="text" value="${f.endereco}" oninput="pdvModalState.form.endereco=this.value" ${disabled} placeholder="Preenchido automaticamente via CEP" class="w-full px-3 py-2 text-sm border rounded-xl ${inputStyle}" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Configuração Comercial -->
+            <div class="space-y-3">
+              <h3 class="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-bold">2</span>
+                <span>Configuração Comercial & Operadoras Habilitadas</span>
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Canal Comercial *</label>
+                  <select onchange="pdvModalState.form.canal=this.value" ${disabled} class="w-full px-3 py-2 text-sm border rounded-xl ${inputStyle}">
+                    <option value="Varejo" ${f.canal === 'Varejo' ? 'selected' : ''}>Varejo</option>
+                    <option value="Brand Shop" ${f.canal === 'Brand Shop' ? 'selected' : ''}>Brand Shop</option>
+                    <option value="Agent Sales" ${f.canal === 'Agent Sales' ? 'selected' : ''}>Agent Sales</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Operadoras Habilitadas (Múltipla Seleção) *</label>
+                  <div class="flex gap-3 pt-1">
+                    <label class="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl border ${hasClaro ? 'border-teal-500 bg-teal-50/70' : 'border-slate-200 bg-white'} cursor-pointer">
+                      <input type="checkbox" ${hasClaro ? 'checked' : ''} ${disabled} onchange="togglePdvOperadora('Claro')" class="rounded ${hasClaro ? 'text-teal-600' : 'text-slate-500'}" />
+                      <span class="font-bold ${hasClaro ? 'text-teal-800' : 'text-slate-700'}">Claro</span>
+                    </label>
+                    <label class="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl border ${hasTim ? 'border-teal-500 bg-teal-50/70' : 'border-slate-200 bg-white'} cursor-pointer">
+                      <input type="checkbox" ${hasTim ? 'checked' : ''} ${disabled} onchange="togglePdvOperadora('TIM')" class="rounded ${hasTim ? 'text-teal-600' : 'text-slate-500'}" />
+                      <span class="font-bold ${hasTim ? 'text-teal-800' : 'text-slate-700'}">TIM</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Configuração Claro (Dinâmica) -->
+            ${hasClaro ? `
+              <div class="p-4 rounded-2xl bg-teal-50/40 border border-teal-200 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-teal-800 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+                    Configuração Específica — Claro
+                  </span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Código Claro *</label>
+                    <input type="text" value="${f.codigoClaro}" oninput="pdvModalState.form.codigoClaro=this.value" ${disabled} placeholder="Ex: CLR-SP-9901" class="w-full px-3 py-2 text-xs font-mono border rounded-xl ${inputStyle}" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Regional Claro *</label>
+                    <select onchange="pdvModalState.form.regionalClaro=this.value" ${disabled} class="w-full px-3 py-2 text-xs border rounded-xl ${inputStyle}">
+                      <option value="SP Capital" ${f.regionalClaro === 'SP Capital' ? 'selected' : ''}>SP Capital</option>
+                      <option value="SP Interior" ${f.regionalClaro === 'SP Interior' ? 'selected' : ''}>SP Interior</option>
+                      <option value="RJ / ES" ${f.regionalClaro === 'RJ / ES' ? 'selected' : ''}>RJ / ES</option>
+                      <option value="MG" ${f.regionalClaro === 'MG' ? 'selected' : ''}>MG</option>
+                      <option value="Sul" ${f.regionalClaro === 'Sul' ? 'selected' : ''}>Sul</option>
+                      <option value="Nordeste" ${f.regionalClaro === 'Nordeste' ? 'selected' : ''}>Nordeste</option>
+                      <option value="Centro-Oeste / Norte" ${f.regionalClaro === 'Centro-Oeste / Norte' ? 'selected' : ''}>Centro-Oeste / Norte</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Agência</label>
+                    <input type="text" value="${f.agencia}" oninput="pdvModalState.form.agencia=this.value" ${disabled} placeholder="Ex: AG-015 Centro" class="w-full px-3 py-2 text-xs border rounded-xl ${inputStyle}" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1" title="Indica se existe promotor alocado no PDV">Loja Habitada (Promotor)</label>
+                    <select onchange="pdvModalState.form.lojaHabitada=this.value" ${disabled} class="w-full px-3 py-2 text-xs border rounded-xl ${inputStyle}">
+                      <option value="Sim" ${f.lojaHabitada === 'Sim' ? 'selected' : ''}>Sim (Promotor alocado)</option>
+                      <option value="Não" ${f.lojaHabitada === 'Não' ? 'selected' : ''}>Não</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- 4. Configuração TIM (Dinâmica) -->
+            ${hasTim ? `
+              <div class="p-4 rounded-2xl bg-teal-50/40 border border-teal-200 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-teal-800 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+                    Configuração Específica — TIM
+                  </span>
+                  <span class="text-[11px] text-slate-500">Nota: Regionais TIM representam estados (UF)</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">CustCode *</label>
+                    <input type="text" value="${f.custCode}" oninput="pdvModalState.form.custCode=this.value" ${disabled} placeholder="Ex: TIM-884120" class="w-full px-3 py-2 text-xs font-mono border rounded-xl ${inputStyle}" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Regional TIM (Estado / UF) *</label>
+                    <select onchange="pdvModalState.form.regionalTIM=this.value" ${disabled} class="w-full px-3 py-2 text-xs border rounded-xl ${inputStyle}">
+                      ${ufs.map(uf => `<option value="${uf}" ${f.regionalTIM === uf ? 'selected' : ''}>${uf}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        if (pdvModalState.editMode) {
+          footer.innerHTML = `
+            <button onclick="closePdvModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">Cancelar</button>
+            <button onclick="savePdvForm()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm">
+              ${isNew ? 'Cadastrar PDV' : 'Salvar Alterações'}
+            </button>
+          `;
+        } else {
+          footer.innerHTML = `
+            <button onclick="closePdvModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">Fechar</button>
+            ${canEdit() ? `<button onclick="pdvModalState.editMode=true; renderPdvModal()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">Editar PDV</button>` : ''}
+          `;
+        }
+      } else {
+        // Histórico do PDV
+        const logs = state.auditLogs.filter(l => l.entidadeTipo === 'PDV' && l.entidadeId === pdvModalState.id);
+        body.innerHTML = `
+          <div class="space-y-3 text-xs">
+            ${logs.length === 0 ? `
+              <div class="p-8 text-center text-slate-400 border border-dashed border-slate-200 rounded-2xl">
+                Nenhuma alteração registrada para este PDV.
+              </div>
+            ` : `
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left">
+                  <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
+                    <tr>
+                      <th class="py-2.5 px-3">Data/Hora</th>
+                      <th class="py-2.5 px-3">Campo Alterado</th>
+                      <th class="py-2.5 px-3">Valor Anterior → Novo</th>
+                      <th class="py-2.5 px-3">Usuário</th>
+                      <th class="py-2.5 px-3">Origem</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${logs.map(log => `
+                      <tr>
+                        <td class="py-2.5 px-3 whitespace-nowrap text-slate-600">${log.data} ${log.hora}</td>
+                        <td class="py-2.5 px-3 font-semibold text-slate-800">${log.campo}</td>
+                        <td class="py-2.5 px-3">
+                          <span class="line-through text-rose-500">${log.valorAnterior}</span>
+                          <span class="mx-1 text-slate-400">→</span>
+                          <span class="font-semibold text-emerald-700">${log.valorNovo}</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-slate-500">${log.usuario}</td>
+                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-medium">${log.origem}</span></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        `;
+        footer.innerHTML = `<button onclick="closePdvModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">Fechar</button>`;
+      }
+      lucide.createIcons();
+    }
+
+    function handlePdvCepInput(val) {
+      const formatted = formatCEP(val);
+      pdvModalState.form.cep = formatted;
+      if (formatted.length === 9) autoFillPdvCep();
+    }
+
+    function autoFillPdvCep() {
+      const f = pdvModalState.form;
+      if (!f.cep) f.cep = '01310-100';
+      const info = lookupCepData(f.cep);
+      f.endereco = info.endereco;
+      f.cidade = info.cidade;
+      f.uf = info.uf;
+      renderPdvModal();
+      showToast('CEP Localizado', `${info.endereco} — ${info.cidade}/${info.uf}`, 'info');
+    }
+
+    function togglePdvOperadora(op) {
+      const list = pdvModalState.form.operadoras;
+      const idx = list.indexOf(op);
+      if (idx >= 0) {
+        if (list.length === 1) {
+          showToast('Operadora Obrigatória', 'O PDV deve possuir ao menos uma operadora habilitada.', 'warning');
+          return;
+        }
+        list.splice(idx, 1);
+      } else {
+        list.push(op);
+      }
+      renderPdvModal();
+    }
+
+    function savePdvForm() {
+      const f = pdvModalState.form;
+      if (!f.nome.trim() || !f.cnpj.trim()) {
+        showToast('Campos Obrigatórios', 'Preencha o Nome e o CNPJ do PDV.', 'warning');
+        return;
+      }
+      const net = state.companiesNetworks.find(c => c.id === Number(f.redeId)) || state.companiesNetworks[0];
+      const ts = getCurrentTimestamp();
+
+      if (pdvModalState.id === null) {
+        const newId = Math.max(...state.pdvs.map(p => p.id)) + 1;
+        const newPdv = {
+          id: newId,
+          nome: f.nome,
+          razaoSocial: f.razaoSocial || f.nome,
+          cnpj: f.cnpj,
+          redeId: net.id,
+          redeNome: net.rede.nome,
+          cep: f.cep || '01310-100',
+          endereco: f.endereco || 'Av. Paulista',
+          numero: f.numero || '100',
+          cidade: f.cidade || 'São Paulo',
+          uf: f.uf || 'SP',
+          status: f.status,
+          canal: f.canal,
+          operadoras: [...f.operadoras],
+          claro: {
+            codigoClaro: f.operadoras.includes('Claro') ? (f.codigoClaro || `CLR-SP-${newId}`) : '',
+            regionalClaro: f.operadoras.includes('Claro') ? f.regionalClaro : '',
+            agencia: f.operadoras.includes('Claro') ? f.agencia : '',
+            lojaHabitada: f.operadoras.includes('Claro') ? f.lojaHabitada : 'Não'
+          },
+          tim: {
+            custCode: f.operadoras.includes('TIM') ? (f.custCode || `TIM-${newId}`) : '',
+            regionalTIM: f.operadoras.includes('TIM') ? f.regionalTIM : ''
+          },
+          criadoEm: ts.full,
+          ultimaAlteracao: ts.full,
+          usuarioUltimaAlteracao: getCurrentUserEmail()
+        };
+        state.pdvs.unshift(newPdv);
+        registerAudit('PDV', newId, newPdv.nome, 'Criação Manual de PDV', '—', `Rede: ${newPdv.redeNome} | Operadoras: ${newPdv.operadoras.join(', ')}`, 'Tela');
+        showToast('PDV Cadastrado', `"${newPdv.nome}" foi adicionado com sucesso.`, 'success');
+      } else {
+        const existing = state.pdvs.find(p => p.id === pdvModalState.id);
+        if (existing) {
+          if (existing.status !== f.status) {
+            registerAudit('PDV', existing.id, existing.nome, 'Status', existing.status, f.status, 'Tela');
+          }
+          if (existing.canal !== f.canal) {
+            registerAudit('PDV', existing.id, existing.nome, 'Canal', existing.canal, f.canal, 'Tela');
+          }
+          if (existing.claro.lojaHabitada !== f.lojaHabitada && f.operadoras.includes('Claro')) {
+            registerAudit('PDV', existing.id, existing.nome, 'Loja Habitada (Claro)', existing.claro.lojaHabitada, f.lojaHabitada, 'Tela');
+          }
+          if (existing.tim.regionalTIM !== f.regionalTIM && f.operadoras.includes('TIM')) {
+            registerAudit('PDV', existing.id, existing.nome, 'Regional TIM', existing.tim.regionalTIM, f.regionalTIM, 'Tela');
+          }
+          existing.redeId = net.id;
+          existing.redeNome = net.rede.nome;
+          existing.nome = f.nome;
+          existing.razaoSocial = f.razaoSocial;
+          existing.cnpj = f.cnpj;
+          existing.cep = f.cep;
+          existing.endereco = f.endereco;
+          existing.numero = f.numero;
+          existing.status = f.status;
+          existing.canal = f.canal;
+          existing.operadoras = [...f.operadoras];
+          existing.claro = {
+            codigoClaro: f.codigoClaro,
+            regionalClaro: f.regionalClaro,
+            agencia: f.agencia,
+            lojaHabitada: f.lojaHabitada
+          };
+          existing.tim = {
+            custCode: f.custCode,
+            regionalTIM: f.regionalTIM
+          };
+          existing.ultimaAlteracao = ts.full;
+          existing.usuarioUltimaAlteracao = getCurrentUserEmail();
+          showToast('PDV Atualizado', `Alterações em "${existing.nome}" salvas e auditadas.`, 'success');
+        }
+      }
+
+      closePdvModal();
+      renderMain();
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. WIZARD IMPORTAÇÃO E ATUALIZAÇÃO EM MASSA DE PDVs (4 ETAPAS)
+    // -----------------------------------------------------------------------
+    let importWizardState = {
+      step: 1,
+      operationType: 'Inclusão em Massa', // 'Inclusão em Massa' | 'Atualização em Massa'
+      updateScopes: ['Cadastral', 'Status', 'Regional', 'Operadora'],
+      fileName: '',
+      fileUploaded: false,
+      validationStats: {
+        total: 120,
+        sucesso: 115,
+        avisos: 3,
+        erros: 2
+      }
+    };
+
+    function openImportWizard() {
+      if (!canEdit()) return;
+      importWizardState = {
+        step: 1,
+        operationType: 'Inclusão em Massa',
+        updateScopes: ['Cadastral', 'Status', 'Canal', 'Agência', 'Regional', 'Operadora'],
+        fileName: '',
+        fileUploaded: false,
+        validationStats: { total: 4, sucesso: 3, avisos: 1, erros: 1 }
+      };
+      const modal = document.getElementById('importWizardModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderImportWizard();
+    }
+
+    function closeImportWizard() {
+      const modal = document.getElementById('importWizardModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderImportWizard() {
+      const steps = [
+        { num: 1, title: 'Operação & Modelo' },
+        { num: 2, title: 'Upload XLSX' },
+        { num: 3, title: 'Validação' },
+        { num: 4, title: 'Resumo & Confirmar' }
+      ];
+
+      document.getElementById('importStepperHeader').innerHTML = steps.map(s => {
+        const active = s.num === importWizardState.step;
+        const done = s.num < importWizardState.step;
+        return `
+          <div class="flex items-center gap-2 p-2 rounded-xl border ${active ? 'border-brand-500 bg-brand-50/60' : done ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/50'}">
+            <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${active ? 'bg-brand-600 text-white' : done ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}">
+              ${done ? '✓' : s.num}
+            </div>
+            <span class="text-xs font-semibold truncate ${active ? 'text-brand-800' : done ? 'text-emerald-800' : 'text-slate-500'}">${s.title}</span>
+          </div>
+        `;
+      }).join('');
+
+      const body = document.getElementById('importWizardBody');
+      const isInclusion = importWizardState.operationType === 'Inclusão em Massa';
+
+      if (importWizardState.step === 1) {
+        body.innerHTML = `
+          <div class="space-y-5 text-xs">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">1. Identifique o Tipo de Operação em Massa</h3>
+              <p class="text-slate-500 mt-0.5">Escolha claramente se deseja criar novos PDVs ou atualizar registros já existentes na base.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div onclick="importWizardState.operationType='Inclusão em Massa'; renderImportWizard()" class="cursor-pointer p-4 rounded-2xl border-2 transition ${isInclusion ? 'border-brand-600 bg-brand-50/50' : 'border-slate-200 hover:border-slate-300'}">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold">INCLUSÃO</span>
+                  <div class="w-5 h-5 rounded-full border flex items-center justify-center ${isInclusion ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300'}">${isInclusion ? '✓' : ''}</div>
+                </div>
+                <h4 class="text-sm font-bold text-slate-900">Criação em Massa de Novos PDVs</h4>
+                <p class="text-slate-500 mt-1 leading-relaxed">Insere novos pontos de venda vinculados às redes existentes, validando CNPJ único e regras de Claro/TIM.</p>
+              </div>
+
+              <div onclick="importWizardState.operationType='Atualização em Massa'; renderImportWizard()" class="cursor-pointer p-4 rounded-2xl border-2 transition ${!isInclusion ? 'border-amber-500 bg-amber-50/40' : 'border-slate-200 hover:border-slate-300'}">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold">ATUALIZAÇÃO</span>
+                  <div class="w-5 h-5 rounded-full border flex items-center justify-center ${!isInclusion ? 'border-amber-600 bg-amber-600 text-white' : 'border-slate-300'}">${!isInclusion ? '✓' : ''}</div>
+                </div>
+                <h4 class="text-sm font-bold text-slate-900">Atualização Cadastral em Lote</h4>
+                <p class="text-slate-500 mt-1 leading-relaxed">Atualiza dados cadastrais, status, canal, agência, regional ou operadoras habilitadas a partir do CNPJ/ID do PDV.</p>
+              </div>
+            </div>
+
+            ${!isInclusion ? `
+              <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2">
+                <span class="font-bold text-amber-900">Escopos de Atualização Permitidos neste Lote:</span>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  ${['Atualização cadastral', 'Atualização de status', 'Atualização de canal', 'Atualização de agência', 'Atualização de regional', 'Atualização de operadora'].map(sc => `
+                    <span class="px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-amber-900 font-medium">✓ ${sc}</span>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">Etapa 01 — Download de Template Oficial</h4>
+                <p class="text-slate-500 mt-0.5">Utilize a planilha padrão (.XLSX) com as colunas obrigatórias de Rede, Endereço, Claro e TIM.</p>
+              </div>
+              <button type="button" onclick="downloadTemplateXlsx()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-2xs transition flex items-center gap-2 whitespace-nowrap">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                <span>Baixar Modelo (.XLSX)</span>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (importWizardState.step === 2) {
+        body.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Etapa 02 — Upload do Arquivo (.XLSX)</h3>
+                <p class="text-slate-500">Operação selecionada: <strong class="${isInclusion ? 'text-emerald-700' : 'text-amber-700'}">${importWizardState.operationType}</strong></p>
+              </div>
+              <button type="button" onclick="simulateFileUpload()" class="px-3.5 py-2 rounded-xl bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 font-semibold flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Simular Carregamento de Planilha</span>
+              </button>
+            </div>
+
+            <div onclick="simulateFileUpload()" class="cursor-pointer border-2 border-dashed ${importWizardState.fileUploaded ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-300 hover:border-brand-400 bg-slate-50'} rounded-2xl p-10 text-center transition">
+              ${importWizardState.fileUploaded ? `
+                <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+                  <i data-lucide="file-check-2" class="w-6 h-6"></i>
+                </div>
+                <p class="text-sm font-bold text-slate-900">${importWizardState.fileName}</p>
+                <p class="text-slate-500 mt-1">Arquivo validado estruturalmente (XLSX • 48 KB • 4 linhas de dados)</p>
+                <span class="inline-block mt-3 text-brand-600 font-semibold underline">Clique para substituir o arquivo</span>
+              ` : `
+                <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mx-auto mb-3">
+                  <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                </div>
+                <p class="text-sm font-bold text-slate-900">Arraste e solte sua planilha .XLSX aqui</p>
+                <p class="text-slate-500 mt-1">ou clique para selecionar do seu computador (Suporta lotes de dezenas de milhares de PDVs)</p>
+              `}
+            </div>
+          </div>
+        `;
+      } else if (importWizardState.step === 3) {
+        body.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Etapa 03 — Validação Prévia do Lote</h3>
+                <p class="text-slate-500">Arquivo: <strong>${importWizardState.fileName}</strong> • Modo: <strong>${importWizardState.operationType}</strong></p>
+              </div>
+              <button type="button" onclick="showToast('Relatório de Erros Exportado', 'Arquivo erros_validacao_pdvs.xlsx baixado.', 'warning')" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 font-semibold flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Exportar Erros (.XLSX)</span>
+              </button>
+            </div>
+
+            <!-- Cards de Validação -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-slate-500 font-medium">Quantidade Registros</span>
+                <p class="text-xl font-bold text-slate-900 mt-0.5">4</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                <span class="text-emerald-700 font-medium">Sucesso</span>
+                <p class="text-xl font-bold text-emerald-700 mt-0.5">3</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                <span class="text-amber-700 font-medium">Avisos</span>
+                <p class="text-xl font-bold text-amber-700 mt-0.5">1</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+                <span class="text-rose-700 font-medium">Erros (Rejeitados)</span>
+                <p class="text-xl font-bold text-rose-700 mt-0.5">1</p>
+              </div>
+            </div>
+
+            <!-- Tabela Detalhada de Validação -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <table class="w-full text-left">
+                <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
+                  <tr>
+                    <th class="py-2 px-3">Linha</th>
+                    <th class="py-2 px-3">PDV / CNPJ</th>
+                    <th class="py-2 px-3">Status Validação</th>
+                    <th class="py-2 px-3">Diagnóstico</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr>
+                    <td class="py-2 px-3 font-mono">02</td>
+                    <td class="py-2 px-3 font-semibold">Fast Shop JK Iguatemi • 43.708.379/0054-02</td>
+                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Sucesso</span></td>
+                    <td class="py-2 px-3 text-slate-600">Pronto para processamento</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3 font-mono">03</td>
+                    <td class="py-2 px-3 font-semibold">CB Shopping Internacional • 33.041.260/0199-40</td>
+                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-semibold">Aviso</span></td>
+                    <td class="py-2 px-3 text-amber-800">Campo "Agência" vazio — será importado com agência padrão</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3 font-mono">04</td>
+                    <td class="py-2 px-3 font-semibold">Magalu Campinas Centro • 47.960.950/0412-88</td>
+                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Sucesso</span></td>
+                    <td class="py-2 px-3 text-slate-600">Pronto para processamento</td>
+                  </tr>
+                  <tr class="bg-rose-50/40">
+                    <td class="py-2 px-3 font-mono text-rose-700">05</td>
+                    <td class="py-2 px-3 font-semibold text-rose-900">Loja Teste Inválida • 00.000.000/0000-00</td>
+                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">Erro</span></td>
+                    <td class="py-2 px-3 text-rose-700 font-medium">CNPJ inválido — registro será rejeitado</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (importWizardState.step === 4) {
+        body.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <div class="p-4 rounded-2xl bg-brand-50 border border-brand-200 flex items-center gap-3">
+              <i data-lucide="shield-alert" class="w-6 h-6 text-brand-600 flex-shrink-0"></i>
+              <div>
+                <h4 class="text-sm font-bold text-brand-950">Etapa 04 — Resumo e Confirmação Final</h4>
+                <p class="text-brand-800 mt-0.5">Operação: <strong>${importWizardState.operationType}</strong> • Os 3 registros válidos serão efetivados imediatamente na base de PDVs e registrados na Auditoria.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                <span class="text-slate-500 font-semibold uppercase text-[10px]">Total Processado</span>
+                <p class="text-2xl font-bold text-slate-900 mt-1">4</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+                <span class="text-emerald-700 font-semibold uppercase text-[10px]">Total Criado</span>
+                <p class="text-2xl font-bold text-emerald-700 mt-1">${isInclusion ? '3' : '0'}</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center">
+                <span class="text-amber-700 font-semibold uppercase text-[10px]">Total Atualizado</span>
+                <p class="text-2xl font-bold text-amber-700 mt-1">${!isInclusion ? '3' : '0'}</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-center">
+                <span class="text-rose-700 font-semibold uppercase text-[10px]">Total Rejeitado</span>
+                <p class="text-2xl font-bold text-rose-700 mt-1">1</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('impPrevBtn').style.visibility = importWizardState.step === 1 ? 'hidden' : 'visible';
+      const nextBtn = document.getElementById('impNextBtn');
+      if (importWizardState.step === 4) {
+        nextBtn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Confirmar Processamento</span>`;
+        nextBtn.className = 'px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2';
+      } else {
+        nextBtn.innerHTML = `<span>Continuar</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+        nextBtn.className = 'px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2';
+      }
+      lucide.createIcons();
+    }
+
+    function downloadTemplateXlsx() {
+      const slug = importWizardState.operationType === 'Inclusão em Massa' ? 'inclusao' : 'atualizacao';
+      showToast('Template Baixado', `Modelo padrão "template_pdvs_${slug}_origem360.xlsx" baixado com sucesso.`, 'success');
+    }
+
+    function simulateFileUpload() {
+      const isInc = importWizardState.operationType === 'Inclusão em Massa';
+      importWizardState.fileUploaded = true;
+      importWizardState.fileName = isInc ? 'lote_novos_pdvs_dez2026.xlsx' : 'lote_atualizacao_pdvs_dez2026.xlsx';
+      renderImportWizard();
+      showToast('Arquivo Carregado', `${importWizardState.fileName} pronto para validação.`, 'info');
+    }
+
+    function prevImportStep() {
+      if (importWizardState.step > 1) {
+        importWizardState.step--;
+        renderImportWizard();
+      }
+    }
+
+    function nextImportStep() {
+      if (importWizardState.step === 1) {
+        importWizardState.step = 2;
+        renderImportWizard();
+      } else if (importWizardState.step === 2) {
+        if (!importWizardState.fileUploaded) {
+          simulateFileUpload();
+        }
+        importWizardState.step = 3;
+        renderImportWizard();
+      } else if (importWizardState.step === 3) {
+        importWizardState.step = 4;
+        renderImportWizard();
+      } else if (importWizardState.step === 4) {
+        // Efetivar importação na memória
+        const ts = getCurrentTimestamp();
+        const isInc = importWizardState.operationType === 'Inclusão em Massa';
+
+        if (isInc) {
+          const baseId = Math.max(...state.pdvs.map(p => p.id)) + 1;
+          const novos = [
+            {
+              id: baseId,
+              nome: 'Fast Shop JK Iguatemi',
+              razaoSocial: 'Fast Shop Operações Shopping Ltda - Filial JK',
+              cnpj: '43.708.379/0054-02',
+              redeId: 106,
+              redeNome: 'Fast Shop Concept',
+              cep: '04543-907',
+              endereco: 'Av. Presidente Juscelino Kubitschek',
+              numero: '2041',
+              cidade: 'São Paulo',
+              uf: 'SP',
+              status: 'Ativo',
+              canal: 'Brand Shop',
+              operadoras: ['Claro', 'TIM'],
+              claro: { codigoClaro: 'CLR-SP-9501', regionalClaro: 'SP Capital', agencia: 'AG-019 Faria Lima', lojaHabitada: 'Sim' },
+              tim: { custCode: 'TIM-995401', regionalTIM: 'SP' },
+              criadoEm: ts.full,
+              ultimaAlteracao: ts.full,
+              usuarioUltimaAlteracao: getCurrentUserEmail()
+            },
+            {
+              id: baseId + 1,
+              nome: 'CB Shopping Internacional Guarulhos',
+              razaoSocial: 'CB Comércio de Eletrônicos Ltda - Filial 199',
+              cnpj: '33.041.260/0199-40',
+              redeId: 101,
+              redeNome: 'Casas Bahia Mobile',
+              cep: '07034-911',
+              endereco: 'Rod. Presidente Dutra',
+              numero: 'Km 225',
+              cidade: 'Guarulhos',
+              uf: 'SP',
+              status: 'Ativo',
+              canal: 'Varejo',
+              operadoras: ['Claro'],
+              claro: { codigoClaro: 'CLR-SP-9502', regionalClaro: 'SP Capital', agencia: 'AG-Padrão', lojaHabitada: 'Não' },
+              tim: { custCode: '', regionalTIM: '' },
+              criadoEm: ts.full,
+              ultimaAlteracao: ts.full,
+              usuarioUltimaAlteracao: getCurrentUserEmail()
+            },
+            {
+              id: baseId + 2,
+              nome: 'Magalu Campinas Centro',
+              razaoSocial: 'Magazine Luiza Operações Regionais Ltda - Filial 412',
+              cnpj: '47.960.950/0412-88',
+              redeId: 102,
+              redeNome: 'Magalu Lojas Físicas',
+              cep: '13010-061',
+              endereco: 'Rua Treze de Maio',
+              numero: '340',
+              cidade: 'Campinas',
+              uf: 'SP',
+              status: 'Ativo',
+              canal: 'Varejo',
+              operadoras: ['TIM'],
+              claro: { codigoClaro: '', regionalClaro: '', agencia: '', lojaHabitada: 'Não' },
+              tim: { custCode: 'TIM-995403', regionalTIM: 'SP' },
+              criadoEm: ts.full,
+              ultimaAlteracao: ts.full,
+              usuarioUltimaAlteracao: getCurrentUserEmail()
+            }
+          ];
+          state.pdvs.unshift(...novos);
+          novos.forEach(n => registerAudit('PDV', n.id, n.nome, 'Importação em Massa', '—', 'PDV criado via lote XLSX', 'Importação'));
+        } else {
+          // Atualização em massa simulada nos 3 primeiros PDVs
+          state.pdvs.slice(0, 3).forEach(p => {
+            const oldStatus = p.status;
+            p.status = 'Ativo';
+            p.ultimaAlteracao = ts.full;
+            p.usuarioUltimaAlteracao = getCurrentUserEmail();
+            registerAudit('PDV', p.id, p.nome, 'Atualização em Massa (Status/Regional)', oldStatus, 'Ativo (Atualizado via XLSX)', 'Importação');
+          });
+        }
+
+        // Registrar no Histórico de Importações
+        const batchId = `IMP-2026-0${90 + state.importHistory.length}`;
+        state.importHistory.unshift({
+          id: batchId,
+          data: ts.data,
+          hora: ts.hora,
+          usuario: getCurrentUserEmail(),
+          arquivo: importWizardState.fileName,
+          tipoOperacao: importWizardState.operationType,
+          totalProcessado: 4,
+          totalCriado: isInc ? 3 : 0,
+          totalAtualizado: !isInc ? 3 : 0,
+          totalRejeitado: 1,
+          status: 'Concluído com Erros',
+          detalhesErros: [
+            { linha: 5, cnpj: '00.000.000/0000-00', campo: 'CNPJ', motivo: 'CNPJ inválido — registro rejeitado' }
+          ]
+        });
+
+        closeImportWizard();
+        renderMain();
+        showToast('Importação Processada', `Lote ${batchId} concluído (3 válidos, 1 rejeitado). Verifique o Histórico de Importações.`, 'success');
+      }
+    }
+
+    // =======================================================================
+    // TELA 03: HISTÓRICO DE IMPORTAÇÕES
+    // =======================================================================
+    function renderImportHistoryView() {
+      const specialStateHtml = renderSpecialUiState('Histórico de Importações');
+
+      return `
+        <div class="space-y-5 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+                <span>Estrutura Comercial</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                <span class="font-medium text-brand-600">Histórico de Importações</span>
+              </div>
+              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Histórico de Importações em Massa</h1>
+              <p class="text-sm text-slate-500 mt-0.5">Rastreabilidade completa de lotes processados, logs de rejeição e arquivos originais.</p>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <button onclick="triggerExport('Histórico de Importações', 'XLSX', ${state.importHistory.length})" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold shadow-2xs transition flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>
+                <span>Exportar Histórico</span>
+              </button>
+              ${canEdit() ? `
+                <button onclick="openImportWizard()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                  <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                  <span>Nova Importação</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          ${specialStateHtml ? specialStateHtml : `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4">Data / Hora</th>
+                      <th class="py-3.5 px-4">Usuário</th>
+                      <th class="py-3.5 px-4">Nome do Arquivo</th>
+                      <th class="py-3.5 px-4">Operação</th>
+                      <th class="py-3.5 px-4 text-center">Processado</th>
+                      <th class="py-3.5 px-4 text-center">Criado</th>
+                      <th class="py-3.5 px-4 text-center">Atualizado</th>
+                      <th class="py-3.5 px-4 text-center">Rejeitado</th>
+                      <th class="py-3.5 px-4">Status</th>
+                      <th class="py-3.5 px-4 text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-xs">
+                    ${state.importHistory.map(imp => `
+                      <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                          <div class="font-semibold text-slate-900">${imp.data}</div>
+                          <div class="text-[11px] text-slate-400">${imp.hora}</div>
+                        </td>
+                        <td class="py-3.5 px-4 text-slate-600 truncate max-w-[160px]">${imp.usuario}</td>
+                        <td class="py-3.5 px-4">
+                          <div class="font-semibold text-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0"></i>
+                            <span>${imp.arquivo}</span>
+                          </div>
+                          <div class="text-[10px] text-slate-400">Lote ${imp.id}</div>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                          <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${imp.tipoOperacao.includes('Inclusão') ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                            ${imp.tipoOperacao}
+                          </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center font-bold text-slate-800">${imp.totalProcessado}</td>
+                        <td class="py-3.5 px-4 text-center font-semibold text-emerald-600">${imp.totalCriado}</td>
+                        <td class="py-3.5 px-4 text-center font-semibold text-amber-600">${imp.totalAtualizado}</td>
+                        <td class="py-3.5 px-4 text-center font-semibold ${imp.totalRejeitado > 0 ? 'text-rose-600' : 'text-slate-400'}">${imp.totalRejeitado}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">${renderStatusBadge(imp.status)}</td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                          <div class="inline-flex items-center gap-1">
+                            <button onclick="openImportDetailModal('${imp.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition" title="Visualizar Detalhes">
+                              <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="showToast('Download Iniciado', 'Baixando arquivo original: ${imp.arquivo}', 'info')" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition" title="Baixar Arquivo Enviado">
+                              <i data-lucide="file-down" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="showToast('Log de Processamento', 'Baixando log detalhado do lote ${imp.id}.txt', 'info')" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition" title="Baixar Log de Processamento">
+                              <i data-lucide="scroll-text" class="w-4 h-4"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function openImportDetailModal(id) {
+      const imp = state.importHistory.find(i => i.id === id);
+      if (!imp) return;
+      document.getElementById('impDetailTitle').textContent = `Detalhes do Lote ${imp.id} — ${imp.arquivo}`;
+      document.getElementById('importDetailBody').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-slate-500">Processado</span>
+            <p class="text-lg font-bold text-slate-900">${imp.totalProcessado}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <span class="text-emerald-700">Criado</span>
+            <p class="text-lg font-bold text-emerald-700">${imp.totalCriado}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+            <span class="text-amber-700">Atualizado</span>
+            <p class="text-lg font-bold text-amber-700">${imp.totalAtualizado}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+            <span class="text-rose-700">Rejeitado</span>
+            <p class="text-lg font-bold text-rose-700">${imp.totalRejeitado}</p>
+          </div>
+        </div>
+
+        <div class="text-xs space-y-1 text-slate-600">
+          <p><strong>Usuário Responsável:</strong> ${imp.usuario}</p>
+          <p><strong>Data/Hora:</strong> ${imp.data} às ${imp.hora}</p>
+          <p><strong>Tipo de Operação:</strong> ${imp.tipoOperacao}</p>
+        </div>
+
+        ${imp.detalhesErros.length > 0 ? `
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold text-rose-700 uppercase">Ocorrências / Linhas Rejeitadas</h4>
+            <div class="border border-rose-200 rounded-xl overflow-hidden">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-rose-50 text-rose-800 font-semibold">
+                  <tr>
+                    <th class="py-2 px-3">Linha</th>
+                    <th class="py-2 px-3">CNPJ</th>
+                    <th class="py-2 px-3">Campo</th>
+                    <th class="py-2 px-3">Motivo da Rejeição</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-rose-100">
+                  ${imp.detalhesErros.map(e => `
+                    <tr>
+                      <td class="py-2 px-3 font-mono">${e.linha}</td>
+                      <td class="py-2 px-3 font-mono">${e.cnpj}</td>
+                      <td class="py-2 px-3 font-semibold">${e.campo}</td>
+                      <td class="py-2 px-3 text-rose-700">${e.motivo}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : `
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
+            ✓ Nenhum erro registrado neste lote. Todos os registros foram processados com sucesso.
+          </div>
+        `}
+      `;
+      const modal = document.getElementById('importDetailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    // =======================================================================
+    // TELA 04: AUDITORIA GERAL (HISTÓRICO DE ALTERAÇÕES UNIFICADO)
+    // =======================================================================
+    function renderAuditView() {
+      const specialStateHtml = renderSpecialUiState('Auditoria Geral');
+      const filteredLogs = state.auditLogs.filter(l => {
+        if (state.auditFilters.entidade && l.entidadeTipo !== state.auditFilters.entidade) return false;
+        if (state.auditFilters.origem && l.origem !== state.auditFilters.origem) return false;
+        if (state.globalSearch) {
+          const hay = `${l.entidadeNome} ${l.campo} ${l.usuario} ${l.valorNovo}`.toLowerCase();
+          if (!hay.includes(state.globalSearch)) return false;
+        }
+        return true;
+      });
+
+      return `
+        <div class="space-y-5 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+                <span>Estrutura Comercial</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                <span class="font-medium text-brand-600">Auditoria Geral</span>
+              </div>
+              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Trilha de Auditoria e Rastreabilidade</h1>
+              <p class="text-sm text-slate-500 mt-0.5">Registro imutável de todas as alterações em Companhias, Redes e PDVs (Tela, Importação, Evento e Integração).</p>
+            </div>
+
+            <button onclick="triggerExport('Auditoria Geral', 'XLSX', ${filteredLogs.length})" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold shadow-2xs transition flex items-center gap-2 self-start">
+              <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>
+              <span>Exportar Auditoria</span>
+            </button>
+          </div>
+
+          <!-- Filtros Auditoria -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs flex flex-wrap items-end gap-4">
+            <div class="min-w-[180px]">
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Entidade Alterada</label>
+              <select onchange="state.auditFilters.entidade=this.value; renderMain()" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                <option value="">Todas as entidades</option>
+                <option value="Companhia" ${state.auditFilters.entidade === 'Companhia' ? 'selected' : ''}>Companhia</option>
+                <option value="Rede" ${state.auditFilters.entidade === 'Rede' ? 'selected' : ''}>Rede</option>
+                <option value="PDV" ${state.auditFilters.entidade === 'PDV' ? 'selected' : ''}>PDV</option>
+              </select>
+            </div>
+            <div class="min-w-[180px]">
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Origem da Alteração</label>
+              <select onchange="state.auditFilters.origem=this.value; renderMain()" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                <option value="">Todas as origens</option>
+                <option value="Tela" ${state.auditFilters.origem === 'Tela' ? 'selected' : ''}>Tela</option>
+                <option value="Importação" ${state.auditFilters.origem === 'Importação' ? 'selected' : ''}>Importação</option>
+                <option value="Processo Automático" ${state.auditFilters.origem === 'Processo Automático' ? 'selected' : ''}>Processo Automático</option>
+                <option value="Evento" ${state.auditFilters.origem === 'Evento' ? 'selected' : ''}>Evento</option>
+                <option value="Integração" ${state.auditFilters.origem === 'Integração' ? 'selected' : ''}>Integração</option>
+              </select>
+            </div>
+            <button onclick="state.auditFilters={entidade:'', origem:''}; renderMain()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+              Limpar Filtros
+            </button>
+          </div>
+
+          ${specialStateHtml ? specialStateHtml : `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4">Data / Hora</th>
+                      <th class="py-3.5 px-4">Tipo</th>
+                      <th class="py-3.5 px-4">Entidade Alterada</th>
+                      <th class="py-3.5 px-4">Campo Alterado</th>
+                      <th class="py-3.5 px-4">Valor Anterior</th>
+                      <th class="py-3.5 px-4">Valor Novo</th>
+                      <th class="py-3.5 px-4">Usuário Responsável</th>
+                      <th class="py-3.5 px-4">Origem</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-xs">
+                    ${filteredLogs.map(log => `
+                      <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4 whitespace-nowrap text-slate-600 font-medium">${log.data} <span class="text-slate-400">${log.hora}</span></td>
+                        <td class="py-3.5 px-4">
+                          <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-700">${log.entidadeTipo}</span>
+                        </td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-900">${log.entidadeNome}</td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-700">${log.campo}</td>
+                        <td class="py-3.5 px-4 text-rose-600 line-through">${log.valorAnterior}</td>
+                        <td class="py-3.5 px-4 text-emerald-700 font-semibold">${log.valorNovo}</td>
+                        <td class="py-3.5 px-4 text-slate-600">${log.usuario}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">${log.origem}</span>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. INICIALIZAÇÃO
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      updateNavHighlight();
+      renderMain();
+    });
+  </script>
+</body>
+</html>
